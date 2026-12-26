@@ -2,6 +2,9 @@
 bin/
 obj/
 publish/
+Packaging/out/
+artifacts/
+TestResults/
 *.user
 *.suo
 .vs/

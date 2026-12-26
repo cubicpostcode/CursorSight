@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CursorSight.Core/CursorSight.Core.csproj" />
+    <Project Path="src/CursorSight.Desktop/CursorSight.Desktop.csproj" />
+    <Project Path="src/CursorSight.Platform.Linux/CursorSight.Platform.Linux.csproj" />
+    <Project Path="src/CursorSight.Platform.MacOS/CursorSight.Platform.MacOS.csproj" />
+    <Project Path="src/CursorSight.Platform.Windows/CursorSight.Platform.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CursorSight.Tests/CursorSight.Tests.csproj" />
+  </Folder>
+</Solution>

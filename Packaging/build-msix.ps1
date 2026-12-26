@@ -39,7 +39,7 @@ Write-Host "1/4 Publishing (self-contained win-x64)..."
 # Start from an empty folder so files from an older build can never end up in the package.
 $publish = Join-Path $out "publish"
 if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
-dotnet publish (Join-Path $root "CursorSight.csproj") -c Release -r win-x64 --self-contained true -o (Join-Path $out "publish") | Out-Host
+dotnet publish (Join-Path $root "legacy\CursorSight.Wpf\CursorSight.csproj") -c Release -r win-x64 --self-contained true -o (Join-Path $out "publish") | Out-Host
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed." }
 
 Write-Host "2/4 Building the package layout..."

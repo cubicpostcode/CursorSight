@@ -72,5 +72,5 @@ for scale, px in ((100, 50), (200, 100)):
 listing = os.path.join(HERE, "StoreListing"); os.makedirs(listing, exist_ok=True)
 logo(300).save(os.path.join(listing, "StoreLogo-300x300.png"))
 big = logo(256)
-big.save(os.path.join(HERE, "..", "CursorSight.ico"), sizes=[(16, 16), (20, 20), (24, 24), (32, 32), (40, 40), (48, 48), (64, 64), (256, 256)])
+big.save(os.path.join(HERE, "..", "legacy", "CursorSight.Wpf", "CursorSight.ico"), sizes=[(16, 16), (20, 20), (24, 24), (32, 32), (40, 40), (48, 48), (64, 64), (256, 256)])
 print("assets written")
