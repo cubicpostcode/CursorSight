@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <!-- Only for the managed UI Automation client; no WPF UI is used. -->
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CursorSight.Core\CursorSight.Core.csproj" />
+    <PackageReference Include="System.Speech" />
+  </ItemGroup>
+</Project>
