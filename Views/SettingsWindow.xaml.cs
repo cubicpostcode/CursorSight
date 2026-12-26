@@ -351,7 +351,7 @@ namespace CursorSight.Views
             if (_busy) return;
             CommitEndpoint();
             SetBusy(true);
-            SetOllamaStatus("Checking Ollamaâ€¦");
+            SetOllamaStatus("Checking Ollama…");
             try
             {
                 OllamaStatus status = await _host.Ollama.CheckStatusAsync(_cts.Token);
@@ -394,7 +394,7 @@ namespace CursorSight.Views
             SetBusy(true);
             PullProgress.Value = 0;
             PullProgress.Visibility = Visibility.Visible;
-            SetOllamaStatus($"Downloading {model}â€¦");
+            SetOllamaStatus($"Downloading {model}…");
             var progress = new Progress<int>(p =>
             {
                 if (_cts.IsCancellationRequested) return;

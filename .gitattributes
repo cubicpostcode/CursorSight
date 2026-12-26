@@ -1,0 +1,9 @@
+* text=auto
+*.sh text eol=lf
+*.cs text diff=csharp
+*.png binary
+*.ico binary
+*.dll binary
+*.exe binary
+*.msix binary
+*.onnx binary

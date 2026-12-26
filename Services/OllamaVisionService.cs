@@ -108,7 +108,7 @@ namespace CursorSight.Services
             static string Shorten(string? text, int max)
             {
                 string t = (text ?? string.Empty).Replace('"', '\'').Replace('\r', ' ').Replace('\n', ' ').Trim();
-                return t.Length <= max ? t : t[..max].TrimEnd() + "â€¦";
+                return t.Length <= max ? t : t[..max].TrimEnd() + "…";
             }
         }
 
@@ -618,7 +618,7 @@ namespace CursorSight.Services
         // ------------------------------------------------------------------ plug-and-play helpers
 
         /// <summary>
-        /// True for models that run on Ollama's online service instead of this PC (tags such as "cloud" or "â€¦-cloud").
+        /// True for models that run on Ollama's online service instead of this PC (tags such as "cloud" or "…-cloud").
         /// CursorSight never uses them, because screen content would leave the computer.
         /// </summary>
         public static bool IsCloudModel(string? model)

@@ -264,13 +264,13 @@ namespace CursorSight.Views
         }
 
         /// <summary>
-        /// X-axis color: Okabeâ€“Ito orange #E69F00. About 9.4:1 contrast on the black halo, and it stays distinct from
+        /// X-axis color: Okabe–Ito orange #E69F00. About 9.4:1 contrast on the black halo, and it stays distinct from
         /// the Y color for protanopia, deuteranopia and tritanopia (unlike red, which turns dark for protanopia).
         /// </summary>
         public static readonly Brush AxisXColor = CreateFrozenBrush(0xE6, 0x9F, 0x00);
 
         /// <summary>
-        /// Y-axis color: Okabeâ€“Ito sky blue #56B4E9. About 9.1:1 contrast on black, nearly the same brightness as the
+        /// Y-axis color: Okabe–Ito sky blue #56B4E9. About 9.1:1 contrast on black, nearly the same brightness as the
         /// X color so neither axis looks weaker.
         /// </summary>
         public static readonly Brush AxisYColor = CreateFrozenBrush(0x56, 0xB4, 0xE9);

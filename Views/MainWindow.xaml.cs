@@ -1663,7 +1663,7 @@ namespace CursorSight.Views
             var dialog = new Window
             {
                 FontFamily = App.UiFont,
-                Title = $"{title} â€“ CursorSight",
+                Title = $"{title} – CursorSight",
                 Content = layout,
                 Width = 680,
                 SizeToContent = SizeToContent.Height,
@@ -1884,7 +1884,7 @@ namespace CursorSight.Views
             };
             parts.Add(_settings.Microphone switch
             {
-                MicrophoneMode.PushToTalk => _speech.IsListening ? "Listeningâ€¦" : $"Push to talk: {TalkKey}",
+                MicrophoneMode.PushToTalk => _speech.IsListening ? "Listening…" : $"Push to talk: {TalkKey}",
                 MicrophoneMode.AlwaysListening => _speech.IsListening ? "Always listening" : "Microphone muted",
                 _ => "Microphone off"
             });
@@ -1892,7 +1892,7 @@ namespace CursorSight.Views
             else if (!_settings.EnableSpeech) parts.Add("Speech output off");
             if (!_inspector.OcrAvailable) parts.Add("OCR unavailable on this PC");
             parts.Add(_settings.EnableOllama ? "Ollama Vision AI on" : "Ollama Vision AI off");
-            StatusText.Text = string.Join(" Â· ", parts);
+            StatusText.Text = string.Join(" · ", parts);
         }
 
         // ================================================================== menu handlers
@@ -2198,9 +2198,9 @@ namespace CursorSight.Views
                 "3. A short tick plays each time you cross a grid line, every 10% by default. " +
                 "The tick moves from your left ear to your right ear as you go right, and rises in pitch as you go up.\n\n" +
                 "4. These shortcuts work in every app, even while CursorSight is in the tray:\n" +
-                "â€¢ Control+Alt+Enter: what is under the pointer. Press it twice quickly for where am I.\n" +
-                $"â€¢ {TalkKey}: talk (when the microphone is on).\n" +
-                "â€¢ Control+Alt+Escape: pause or resume tracking.\n\n" +
+                "• Control+Alt+Enter: what is under the pointer. Press it twice quickly for where am I.\n" +
+                $"• {TalkKey}: talk (when the microphone is on).\n" +
+                "• Control+Alt+Escape: pause or resume tracking.\n\n" +
                 $"5. Voice: open the Voice menu, choose Microphone, then Push to Talk. Press {TalkKey}, wait for the rising tone, " +
                 "and say a command, such as \"tab\", \"what's here\", \"three pixels left\" or \"what can I say\".\n\n" +
                 "6. Pictures and icons: choose Vision, Set Up Vision AI. CursorSight starts or helps you install the free Ollama app, " +
@@ -2221,32 +2221,32 @@ namespace CursorSight.Views
             string text =
                 hotKeyNote +
                 "Everywhere (global shortcuts, work in any app)\n" +
-                "â€¢ Control+Alt+Enter: what is under the pointer. Twice quickly: where am I (screen, X and Y, then what is there)\n" +
-                $"â€¢ {TalkKey}: talk. In Push to Talk, CursorSight listens for one command. In Always Listening, it mutes or unmutes the microphone\n" +
-                "â€¢ Control+Alt+Escape: pause or resume tracking\n\n" +
+                "• Control+Alt+Enter: what is under the pointer. Twice quickly: where am I (screen, X and Y, then what is there)\n" +
+                $"• {TalkKey}: talk. In Push to Talk, CursorSight listens for one command. In Always Listening, it mutes or unmutes the microphone\n" +
+                "• Control+Alt+Escape: pause or resume tracking\n\n" +
                 "Main window\n" +
-                "â€¢ F1: Quick Start Guide\n" +
-                "â€¢ Control+Space: where am I\n" +
-                "â€¢ Control+D: describe under the pointer with local vision AI\n" +
-                "â€¢ Control+P: pause or resume tracking\n" +
-                "â€¢ Escape: stop speaking\n" +
-                "â€¢ Alt+F4: exit CursorSight\n\n" +
+                "• F1: Quick Start Guide\n" +
+                "• Control+Space: where am I\n" +
+                "• Control+D: describe under the pointer with local vision AI\n" +
+                "• Control+P: pause or resume tracking\n" +
+                "• Escape: stop speaking\n" +
+                "• Alt+F4: exit CursorSight\n\n" +
                 "Menus\n" +
-                "â€¢ Alt, or F10: move to the menu bar\n" +
-                "â€¢ Alt+F File, Alt+R Rulers, Alt+V Vision, Alt+O Voice, Alt+S Settings, Alt+H Help\n" +
-                "â€¢ Arrow keys: move through menus. Enter: choose. Escape: close the menu\n" +
-                "â€¢ Underlined letters choose a menu item directly\n\n" +
+                "• Alt, or F10: move to the menu bar\n" +
+                "• Alt+F File, Alt+R Rulers, Alt+V Vision, Alt+O Voice, Alt+S Settings, Alt+H Help\n" +
+                "• Arrow keys: move through menus. Enter: choose. Escape: close the menu\n" +
+                "• Underlined letters choose a menu item directly\n\n" +
                 "Settings window\n" +
-                "â€¢ Control+Tab and Control+Shift+Tab: switch between categories\n" +
-                "â€¢ Tab: move between settings. Space: toggle a check box or open an Advanced section\n" +
-                "â€¢ Arrow keys, Page Up and Page Down: adjust a slider\n" +
-                "â€¢ Escape: close Settings\n\n" +
+                "• Control+Tab and Control+Shift+Tab: switch between categories\n" +
+                "• Tab: move between settings. Space: toggle a check box or open an Advanced section\n" +
+                "• Arrow keys, Page Up and Page Down: adjust a slider\n" +
+                "• Escape: close Settings\n\n" +
                 "Help windows\n" +
-                "â€¢ Up and Down arrows: hear one line at a time\n" +
-                "â€¢ Alt+R: Read Aloud. Alt+C: Copy. Escape: close\n\n" +
+                "• Up and Down arrows: hear one line at a time\n" +
+                "• Alt+R: Read Aloud. Alt+C: Copy. Escape: close\n\n" +
                 "System tray\n" +
-                "â€¢ Left-click the CursorSight icon to open this window. Right-click it for quick toggles.\n" +
-                "â€¢ From the keyboard: Windows+B moves to the tray. Use the arrow keys to reach CursorSight, " +
+                "• Left-click the CursorSight icon to open this window. Right-click it for quick toggles.\n" +
+                "• From the keyboard: Windows+B moves to the tray. Use the arrow keys to reach CursorSight, " +
                 "then press Shift+F10 or the Menu key for its menu.\n\n" +
                 "NVDA, JAWS and Narrator do not use these global shortcuts by default. If another app already uses one, Help, Feature Status says so.";
             ShowHelpDialog("Keyboard Shortcuts", text);
@@ -2263,34 +2263,34 @@ namespace CursorSight.Views
             string text =
                 status + "\n\n" +
                 "Keys (pressed in the app you are using)\n" +
-                "â€¢ \"tab\", \"shift tab\", \"enter\", \"space\"\n" +
-                "â€¢ \"escape\", also \"esc\", \"exit\" or \"cancel\"\n" +
-                "â€¢ \"up\", \"down\", \"left\", \"right\" (arrow keys), \"home\", \"end\", \"page up\", \"page down\", \"backspace\", \"delete\"\n" +
-                "â€¢ Add a count: \"tab three times\", \"down twice\". Saying \"press\" first is optional: \"press enter\"\n" +
-                "â€¢ \"close window\": names the window, then closes it like Alt+F4\n\n" +
+                "• \"tab\", \"shift tab\", \"enter\", \"space\"\n" +
+                "• \"escape\", also \"esc\", \"exit\" or \"cancel\"\n" +
+                "• \"up\", \"down\", \"left\", \"right\" (arrow keys), \"home\", \"end\", \"page up\", \"page down\", \"backspace\", \"delete\"\n" +
+                "• Add a count: \"tab three times\", \"down twice\". Saying \"press\" first is optional: \"press enter\"\n" +
+                "• \"close window\": names the window, then closes it like Alt+F4\n\n" +
                 "Where and what\n" +
-                "â€¢ \"what's here\": what is under the pointer\n" +
-                "â€¢ \"where am I\": screen, X and Y, then what is under the pointer\n" +
-                "â€¢ \"read here\": all text around the pointer\n" +
-                "â€¢ \"describe this\": a description from local vision AI\n" +
-                "â€¢ \"repeat\": say the last thing again. \"spell that\": spell it letter by letter\n\n" +
+                "• \"what's here\": what is under the pointer\n" +
+                "• \"where am I\": screen, X and Y, then what is under the pointer\n" +
+                "• \"read here\": all text around the pointer\n" +
+                "• \"describe this\": a description from local vision AI\n" +
+                "• \"repeat\": say the last thing again. \"spell that\": spell it letter by letter\n\n" +
                 "Moving the pointer\n" +
-                "â€¢ \"move left\", \"move right\", \"move up\", \"move down\": one grid step, currently " + _settings.GridStepPercent + "%\n" +
-                "â€¢ \"three pixels left\" or \"move left three pixels\": small, exact moves (1 to 500 pixels)\n" +
-                "â€¢ \"five percent up\" or \"move up five percent\"\n" +
-                "â€¢ \"go to center\", \"go to top left\" (also top right, bottom left, bottom right)\n" +
-                "â€¢ \"go to x 30 y 70\": any point, in percent\n" +
-                "â€¢ A plain direction word is an arrow key. To move the pointer, say \"move\" or a unit.\n\n" +
+                "• \"move left\", \"move right\", \"move up\", \"move down\": one grid step, currently " + _settings.GridStepPercent + "%\n" +
+                "• \"three pixels left\" or \"move left three pixels\": small, exact moves (1 to 500 pixels)\n" +
+                "• \"five percent up\" or \"move up five percent\"\n" +
+                "• \"go to center\", \"go to top left\" (also top right, bottom left, bottom right)\n" +
+                "• \"go to x 30 y 70\": any point, in percent\n" +
+                "• A plain direction word is an arrow key. To move the pointer, say \"move\" or a unit.\n\n" +
                 "Screens\n" +
-                "â€¢ \"next screen\", \"previous screen\", \"left screen\", \"middle screen\", \"right screen\", \"main screen\", \"screen two\"\n" +
-                "â€¢ Moves stop at a screen edge first, with a soft bump sound. Ask again to cross to the next screen.\n\n" +
+                "• \"next screen\", \"previous screen\", \"left screen\", \"middle screen\", \"right screen\", \"main screen\", \"screen two\"\n" +
+                "• Moves stop at a screen edge first, with a soft bump sound. Ask again to cross to the next screen.\n\n" +
                 "Clicking\n" +
-                "â€¢ \"click\", \"double click\", \"right click\": CursorSight says what it clicked\n\n" +
+                "• \"click\", \"double click\", \"right click\": CursorSight says what it clicked\n\n" +
                 "Control\n" +
-                "â€¢ \"stop\": stop speaking\n" +
-                "â€¢ \"what can I say\": a short spoken list\n" +
-                "â€¢ \"pause tracking\", \"resume tracking\", \"toggle rulers\", \"open menu\", \"set up vision\"\n" +
-                "â€¢ \"exit CursorSight\": asks first; answer \"yes\" or \"no\"\n\n" +
+                "• \"stop\": stop speaking\n" +
+                "• \"what can I say\": a short spoken list\n" +
+                "• \"pause tracking\", \"resume tracking\", \"toggle rulers\", \"open menu\", \"set up vision\"\n" +
+                "• \"exit CursorSight\": asks first; answer \"yes\" or \"no\"\n\n" +
                 "Tips: a headset microphone works best. With a screen reader running, CursorSight stays quiet after key commands, " +
                 "because your screen reader already announces where you are.";
             ShowHelpDialog("Voice Commands", text);
@@ -2320,10 +2320,10 @@ namespace CursorSight.Views
                 "Ticks pan left to right with X and rise in pitch with Y.\n\n" +
                 "How CursorSight identifies things\n" +
                 "When the pointer rests for the dwell delay, CursorSight tries each tier in order and speaks the first good result:\n" +
-                "â€¢ Tier 1, UI Automation: the name and type of buttons, links, menus, check boxes and other controls.\n" +
-                "â€¢ Tier 2, OCR: text read from the screen around the pointer, nearest text first. Works on images and apps without accessibility info.\n" +
-                "â€¢ Tier 3, color and contrast: the main color under the pointer, its brightness and contrast.\n" +
-                "â€¢ Vision AI (optional, local, Ollama): describes what is at the pointer and reads the words there; like any AI it can misread, so check numbers, dates and amounts. " +
+                "• Tier 1, UI Automation: the name and type of buttons, links, menus, check boxes and other controls.\n" +
+                "• Tier 2, OCR: text read from the screen around the pointer, nearest text first. Works on images and apps without accessibility info.\n" +
+                "• Tier 3, color and contrast: the main color under the pointer, its brightness and contrast.\n" +
+                "• Vision AI (optional, local, Ollama): describes what is at the pointer and reads the words there; like any AI it can misread, so check numbers, dates and amounts. " +
                 "Runs on Control+D, \"describe this\", or automatically after the long dwell delay if you turn that on. " +
                 "Sentences are spoken as soon as they are ready.\n\n" +
                 "Capture box and re-reading\n" +
@@ -2419,14 +2419,14 @@ namespace CursorSight.Views
                     $"Settings file: {SettingsManager.VisiblePath}\n" +
                     $"Error log: {errorLine}\n\n" +
                     "Troubleshooting\n" +
-                    "â€¢ No speech: check that Enable Speech Output is on (Voice menu), the volume in Settings, and that Windows has an audio output device.\n" +
-                    "â€¢ The microphone won't turn on: connect a microphone, then allow desktop apps to use it in Windows Settings, Privacy and security, Microphone.\n" +
-                    "â€¢ Commands are misheard: use a headset, speak each phrase as listed in Help, Voice Commands List, and use Push to Talk in noisy rooms.\n" +
-                    "â€¢ Key commands do nothing in one app: apps running as administrator can't receive keys from CursorSight. CursorSight tells you when this happens.\n" +
-                    "â€¢ Vision AI is slow the first time: the model loads into memory once, which can take up to a minute. After that it stays ready for 30 minutes.\n" +
-                    "â€¢ Vision AI is slow every time: choose " + AppSettingsModels.Light + " in Settings, Vision, or close other large apps.\n" +
-                    "â€¢ Too much speech while the screen changes: raise the pixel-diff threshold or the dwell time in Settings, Tracking and Input, Advanced.\n" +
-                    "â€¢ Everything feels wrong: File, Reset All Settings restores the defaults.";
+                    "• No speech: check that Enable Speech Output is on (Voice menu), the volume in Settings, and that Windows has an audio output device.\n" +
+                    "• The microphone won't turn on: connect a microphone, then allow desktop apps to use it in Windows Settings, Privacy and security, Microphone.\n" +
+                    "• Commands are misheard: use a headset, speak each phrase as listed in Help, Voice Commands List, and use Push to Talk in noisy rooms.\n" +
+                    "• Key commands do nothing in one app: apps running as administrator can't receive keys from CursorSight. CursorSight tells you when this happens.\n" +
+                    "• Vision AI is slow the first time: the model loads into memory once, which can take up to a minute. After that it stays ready for 30 minutes.\n" +
+                    "• Vision AI is slow every time: choose " + AppSettingsModels.Light + " in Settings, Vision, or close other large apps.\n" +
+                    "• Too much speech while the screen changes: raise the pixel-diff threshold or the dwell time in Settings, Tracking and Input, Advanced.\n" +
+                    "• Everything feels wrong: File, Reset All Settings restores the defaults.";
                 ShowHelpDialog("Feature Status & Troubleshooting", text);
             }
             catch (OperationCanceledException)
@@ -2446,46 +2446,46 @@ namespace CursorSight.Views
                 "CursorSight does one job: it tells you what is under the pointer and where the pointer is. " +
                 "It is designed to work alongside the tools below, not to replace them.\n\n" +
                 "Screen readers: NVDA, JAWS and Windows Narrator\n" +
-                "â€¢ Keep using your screen reader for the keyboard, documents and the web. Use CursorSight for what the screen reader cannot reach: " +
+                "• Keep using your screen reader for the keyboard, documents and the web. Use CursorSight for what the screen reader cannot reach: " +
                 "images, charts, scanned pages, inaccessible apps and remote desktops.\n" +
-                "â€¢ Both apps speak. CursorSight notices a running screen reader and stays quiet after voice key commands, so the screen reader announces the focus. " +
+                "• Both apps speak. CursorSight notices a running screen reader and stays quiet after voice key commands, so the screen reader announces the focus. " +
                 "If they talk over each other, pause tracking with Control+Alt+Escape while you read with the screen reader, " +
                 "or give CursorSight a different voice or rate under Settings, Audio and Speech so you can tell them apart.\n" +
-                "â€¢ Narrator starts and stops with Control+Windows+Enter.\n\n" +
+                "• Narrator starts and stops with Control+Windows+Enter.\n\n" +
                 "Windows Magnifier\n" +
-                "â€¢ Windows+Plus starts Magnifier, Windows+Minus zooms out and Windows+Escape closes it.\n" +
-                "â€¢ CursorSight keeps speaking positions and content at any zoom level, so you can zoom in to look and listen at the same time.\n" +
-                "â€¢ The rulers are hidden from screenshots and screen sharing by default. If they do not show inside Magnifier, " +
+                "• Windows+Plus starts Magnifier, Windows+Minus zooms out and Windows+Escape closes it.\n" +
+                "• CursorSight keeps speaking positions and content at any zoom level, so you can zoom in to look and listen at the same time.\n" +
+                "• The rulers are hidden from screenshots and screen sharing by default. If they do not show inside Magnifier, " +
                 "turn off Hide Rulers from Screenshots in Settings, Rulers and Clues.\n\n" +
                 "Windows mouse pointer settings\n" +
-                "â€¢ Settings, Accessibility, Mouse pointer and touch: make the pointer larger and give it a bright color.\n" +
-                "â€¢ Mouse settings, Additional mouse settings, Pointer Options: turn on \u201cShow location of pointer when I press the Ctrl key\u201d " +
+                "• Settings, Accessibility, Mouse pointer and touch: make the pointer larger and give it a bright color.\n" +
+                "• Mouse settings, Additional mouse settings, Pointer Options: turn on \u201cShow location of pointer when I press the Ctrl key\u201d " +
                 "for a quick visual ring around the pointer.\n" +
-                "â€¢ Contrast themes (Left Alt+Left Shift+Print Screen) are respected by CursorSight help windows.\n\n" +
+                "• Contrast themes (Left Alt+Left Shift+Print Screen) are respected by CursorSight help windows.\n\n" +
                 "Windows Voice Access\n" +
-                "â€¢ Voice Access is the full voice-control system built into Windows 11 (Settings, Accessibility, Speech). " +
+                "• Voice Access is the full voice-control system built into Windows 11 (Settings, Accessibility, Speech). " +
                 "Microsoft notes that many of its commands do not work while Narrator is running.\n" +
-                "â€¢ Voice Access and CursorSight's Always Listening mode would both react to the same words. Use CursorSight's Push to Talk " +
+                "• Voice Access and CursorSight's Always Listening mode would both react to the same words. Use CursorSight's Push to Talk " +
                 $"(it only listens after {TalkKey}), or turn one of them off.\n\n" +
                 "Microsoft PowerToys\n" +
-                "â€¢ Mouse utilities such as Find My Mouse and Mouse Pointer Crosshairs pair well with CursorSight for low-vision use.\n" +
-                "â€¢ CursorSight has its own edge wrap (Rulers menu). If you use PowerToys CursorWrap, keep CursorSight's edge wrap off so they don't both move the pointer.\n" +
-                "â€¢ If you use PowerToys Mouse Pointer Crosshairs, turn off one of the two crosshairs (Rulers menu, Show Crosshair) so they do not overlap.\n" +
-                "â€¢ Text Extractor copies text from anywhere on the screen. CursorSight reads it aloud; Text Extractor puts it on the clipboard.\n\n" +
+                "• Mouse utilities such as Find My Mouse and Mouse Pointer Crosshairs pair well with CursorSight for low-vision use.\n" +
+                "• CursorSight has its own edge wrap (Rulers menu). If you use PowerToys CursorWrap, keep CursorSight's edge wrap off so they don't both move the pointer.\n" +
+                "• If you use PowerToys Mouse Pointer Crosshairs, turn off one of the two crosshairs (Rulers menu, Show Crosshair) so they do not overlap.\n" +
+                "• Text Extractor copies text from anywhere on the screen. CursorSight reads it aloud; Text Extractor puts it on the clipboard.\n\n" +
                 "Best practices\n" +
-                "â€¢ Start with the default settings for a few days, then change one thing at a time.\n" +
-                "â€¢ Move the pointer slowly and pause. CursorSight speaks after the pointer rests for the dwell time (Settings, Tracking and Input). " +
+                "• Start with the default settings for a few days, then change one thing at a time.\n" +
+                "• Move the pointer slowly and pause. CursorSight speaks after the pointer rests for the dwell time (Settings, Tracking and Input). " +
                 "Raise it if CursorSight talks too often; lower it if it feels slow.\n" +
-                "â€¢ Use coordinates to find your way back. Each screen runs from 0 percent to 100 percent, left to right and bottom to top. " +
+                "• Use coordinates to find your way back. Each screen runs from 0 percent to 100 percent, left to right and bottom to top. " +
                 "Remember where things live, for example \u201cthe Send button is near X 90, Y 10\u201d.\n" +
-                "â€¢ A larger grid step (Rulers menu) means fewer ticks and fewer spoken clues; a smaller one gives finer detail.\n" +
-                "â€¢ For voice commands, a headset microphone in a quiet room works far better than a laptop microphone. " +
+                "• A larger grid step (Rulers menu) means fewer ticks and fewer spoken clues; a smaller one gives finer detail.\n" +
+                "• For voice commands, a headset microphone in a quiet room works far better than a laptop microphone. " +
                 "Speakers can let CursorSight hear its own voice.\n" +
-                "â€¢ Before saying \u201cclick\u201d, let CursorSight tell you what is under the pointer first. It also says what it clicked.\n" +
-                "â€¢ Treat Ollama descriptions as helpful hints, not facts. Vision AI can be wrong, so double-check anything important, " +
+                "• Before saying \u201cclick\u201d, let CursorSight tell you what is under the pointer first. It also says what it clicked.\n" +
+                "• Treat Ollama descriptions as helpful hints, not facts. Vision AI can be wrong, so double-check anything important, " +
                 "such as amounts, dates, medicine or money.\n" +
-                "â€¢ If something stops working, open Help, Feature Status and Troubleshooting first.\n" +
-                "â€¢ To use the same setup on another PC, or to share it with someone you help, use Settings, Export Settings and Import Settings.";
+                "• If something stops working, open Help, Feature Status and Troubleshooting first.\n" +
+                "• To use the same setup on another PC, or to share it with someone you help, use Settings, Export Settings and Import Settings.";
             ShowHelpDialog("Other Tools & Best Practices", text);
         }
 
@@ -2494,23 +2494,23 @@ namespace CursorSight.Views
             string text =
                 LocalOnlyNotice + "\n\n" +
                 "What CursorSight processes, all in memory on this PC\n" +
-                "â€¢ A small square of the screen around the pointer, for text recognition, color and optional vision description. " +
+                "• A small square of the screen around the pointer, for text recognition, color and optional vision description. " +
                 "It is discarded right after each read and never saved to disk.\n" +
-                "â€¢ The names and values of controls under the pointer, read through Windows UI Automation. Password fields are never read.\n" +
-                $"â€¢ Microphone audio, only while CursorSight is listening (after {TalkKey} in Push to Talk, or while Always Listening is on and not muted). " +
+                "• The names and values of controls under the pointer, read through Windows UI Automation. Password fields are never read.\n" +
+                $"• Microphone audio, only while CursorSight is listening (after {TalkKey} in Push to Talk, or while Always Listening is on and not muted). " +
                 "It is matched against a fixed list of phrases by the offline Windows recognizer, then discarded.\n\n" +
                 "What is stored\n" +
-                $"â€¢ Your preferences: {SettingsManager.VisiblePath}\n" +
-                "â€¢ If something goes wrong, technical error details: error.log in the same folder. It never contains screen content or audio.\n" +
-                "â€¢ Exported settings files, only where you save them with Settings, Export Settings. They contain preferences only.\n\n" +
+                $"• Your preferences: {SettingsManager.VisiblePath}\n" +
+                "• If something goes wrong, technical error details: error.log in the same folder. It never contains screen content or audio.\n" +
+                "• Exported settings files, only where you save them with Settings, Export Settings. They contain preferences only.\n\n" +
                 "What is never done\n" +
-                "â€¢ No telemetry, analytics, advertising, accounts or cloud services.\n" +
-                "â€¢ No internet connections. The only optional connection is to your own Ollama app (default http://localhost:11434, on this PC), " +
+                "• No telemetry, analytics, advertising, accounts or cloud services.\n" +
+                "• No internet connections. The only optional connection is to your own Ollama app (default http://localhost:11434, on this PC), " +
                 "after you set up or turn on vision AI, or press Test Connection or Download Model.\n" +
-                "â€¢ Cloud models are refused, so your screen is never sent to anyone's servers. Model downloads are done by Ollama itself, only after you confirm.\n" +
-                "â€¢ The guided setup can start an Ollama app that is already installed, only after you confirm. It never installs anything itself: " +
+                "• Cloud models are refused, so your screen is never sent to anyone's servers. Model downloads are done by Ollama itself, only after you confirm.\n" +
+                "• The guided setup can start an Ollama app that is already installed, only after you confirm. It never installs anything itself: " +
                 "it can only open the Ollama download page in your browser.\n" +
-                "â€¢ No automatic downloads or updates. Updates come only from the Microsoft Store.\n\n" +
+                "• No automatic downloads or updates. Updates come only from the Microsoft Store.\n\n" +
                 "Removing your data\n" +
                 "Use File, Reset All Settings, or delete the folder shown by Settings, Open Settings Folder. Uninstalling CursorSight removes it too.";
             ShowHelpDialog("Privacy & Local Data", text);
@@ -2532,17 +2532,17 @@ namespace CursorSight.Views
                 "CursorSight is a one-time purchase from the Microsoft Store, with no subscriptions, ads or in-app purchases. " +
                 "Updates are delivered by the Microsoft Store.\n\n" +
                 "System\n" +
-                $"â€¢ Runtime: {RuntimeInformation.FrameworkDescription} ({RuntimeInformation.ProcessArchitecture})\n" +
-                $"â€¢ Windows: {RuntimeInformation.OSDescription}\n" +
-                $"â€¢ Speech voices installed: {_speech.GetVoiceNames().Count}. Speech recognizers installed: {SpeechService.InstalledRecognizerCount()}\n\n" +
+                $"• Runtime: {RuntimeInformation.FrameworkDescription} ({RuntimeInformation.ProcessArchitecture})\n" +
+                $"• Windows: {RuntimeInformation.OSDescription}\n" +
+                $"• Speech voices installed: {_speech.GetVoiceNames().Count}. Speech recognizers installed: {SpeechService.InstalledRecognizerCount()}\n\n" +
                 "Third-party components\n" +
-                "â€¢ RapidOcrNet, Apache License 2.0, based on RapidOCR (Apache License 2.0) and PdfPig (Apache License 2.0)\n" +
-                "â€¢ PP-OCRv5 text recognition models from PaddleOCR, Apache License 2.0\n" +
-                "â€¢ ONNX Runtime, MIT License, Â© Microsoft Corporation\n" +
-                "â€¢ SkiaSharp, MIT License, Â© Microsoft Corporation\n" +
-                "â€¢ System.Speech, MIT License, Â© Microsoft Corporation\n" +
-                "â€¢ Clipper2, Boost Software License 1.0\n" +
-                "â€¢ Optional: Ollama is separate software you install yourself. It is not included with CursorSight.";
+                "• RapidOcrNet, Apache License 2.0, based on RapidOCR (Apache License 2.0) and PdfPig (Apache License 2.0)\n" +
+                "• PP-OCRv5 text recognition models from PaddleOCR, Apache License 2.0\n" +
+                "• ONNX Runtime, MIT License, © Microsoft Corporation\n" +
+                "• SkiaSharp, MIT License, © Microsoft Corporation\n" +
+                "• System.Speech, MIT License, © Microsoft Corporation\n" +
+                "• Clipper2, Boost Software License 1.0\n" +
+                "• Optional: Ollama is separate software you install yourself. It is not included with CursorSight.";
             string spoken = $"About CursorSight, version {VersionText}. {LocalOnlyNotice} Press Read Aloud to hear everything, including system details and credits.";
             ShowHelpDialog("About CursorSight", text, spoken);
         }
@@ -2615,7 +2615,7 @@ namespace CursorSight.Views
             var dialog = new Window
             {
                 FontFamily = App.UiFont,
-                Title = $"{title} â€“ CursorSight",
+                Title = $"{title} – CursorSight",
                 Content = layout,
                 Width = 760,
                 Height = 600,

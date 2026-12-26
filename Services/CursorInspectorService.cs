@@ -499,7 +499,7 @@ namespace CursorSight.Services
         {
             if (string.IsNullOrWhiteSpace(text)) return string.Empty;
             string t = string.Join(" ", text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-            return t.Length <= max ? t : t[..max].TrimEnd() + "â€¦";
+            return t.Length <= max ? t : t[..max].TrimEnd() + "…";
         }
 
         public static string EnsureSentence(string text)
@@ -507,7 +507,7 @@ namespace CursorSight.Services
             string t = text.Trim();
             if (t.Length == 0) return t;
             char last = t[^1];
-            return last is '.' or '!' or '?' or 'â€¦' or ':' ? t : t + ".";
+            return last is '.' or '!' or '?' or '…' or ':' ? t : t + ".";
         }
 
         public void Dispose()

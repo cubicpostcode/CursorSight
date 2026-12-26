@@ -189,7 +189,7 @@ namespace CursorSight.Services
             return Crop(source, new SKRectI(cx - half, cy - half, cx + half, cy + half));
         }
 
-        /// <summary>Computes a 16Ã—16 grayscale luminance grid used as a fast perceptual frame hash.</summary>
+        /// <summary>Computes a 16×16 grayscale luminance grid used as a fast perceptual frame hash.</summary>
         public static byte[] ComputeHash(SKBitmap source)
         {
             var info = new SKImageInfo(HashGridSize, HashGridSize, SKColorType.Gray8, SKAlphaType.Opaque);

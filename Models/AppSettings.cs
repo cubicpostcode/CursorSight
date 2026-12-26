@@ -34,7 +34,7 @@ namespace CursorSight.Models
 
     /// <summary>
     /// High-contrast color presets for the visual rulers and crosshair. <see cref="AxisColors"/> (the default) color-codes the
-    /// axes with the color-blind-safe Okabeâ€“Ito pair: orange for X (vertical lines, X labels), sky blue for Y (horizontal lines, Y labels). <see cref="Yellow"/> is kept
+    /// axes with the color-blind-safe Okabe–Ito pair: orange for X (vertical lines, X labels), sky blue for Y (horizontal lines, Y labels). <see cref="Yellow"/> is kept
     /// only so older settings files still load; it is shown and applied as <see cref="AxisColors"/>.
     /// </summary>
     public enum RulerColorPreset

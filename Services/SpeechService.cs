@@ -619,7 +619,7 @@ namespace CursorSight.Services
 
         private static readonly string[] Tens = { "", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety" };
 
-        /// <summary>Spoken key name â†’ key id understood by ScreenCaptureService.KeyCodes.</summary>
+        /// <summary>Spoken key name → key id understood by ScreenCaptureService.KeyCodes.</summary>
         public static readonly IReadOnlyDictionary<string, string> KeyPhrases = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["tab"] = "tab",
@@ -646,7 +646,7 @@ namespace CursorSight.Services
             ["delete"] = "delete"
         };
 
-        /// <summary>Fixed phrases â†’ action.</summary>
+        /// <summary>Fixed phrases → action.</summary>
         public static readonly IReadOnlyDictionary<string, VoiceAction> Words = new Dictionary<string, VoiceAction>(StringComparer.Ordinal)
         {
             ["what's here"] = VoiceAction.WhatsHere,
@@ -700,7 +700,7 @@ namespace CursorSight.Services
 
         private static readonly Dictionary<string, int> NumberLookup = BuildNumberLookup();
 
-        /// <summary>English words for 0-999, e.g. 21 â†’ "twenty one", 150 â†’ "one hundred fifty".</summary>
+        /// <summary>English words for 0-999, e.g. 21 → "twenty one", 150 → "one hundred fifty".</summary>
         public static string NumberWords(int n)
         {
             if (n < 20) return Ones[n];

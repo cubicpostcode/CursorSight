@@ -5,7 +5,7 @@ It tells you what is under the mouse pointer and where the pointer is, and it le
 
 **License:** GNU General Public License v3.0 or later  
 **Platform:** Windows 10 (version 2004+) and Windows 11, x64  
-**Version:** 1.0.0 Â· 18 December 2026
+**Version:** 1.0.0 · 18 December 2026
 
 ---
 
@@ -13,7 +13,7 @@ It tells you what is under the mouse pointer and where the pointer is, and it le
 
 CursorSight is a Windows desktop accessibility app for **blind and low-vision users**. It tells you **what is under the mouse pointer** and **where the pointer is**, and it lets you control the computer by voice.
 
-- **Position** is spoken as percentages for each screen: **X 0% (left) to 100% (right)**, **Y 0% (bottom) to 100% (top)**. With several monitors, each screen has its own 0â€“100% and is named when the pointer moves onto it.
+- **Position** is spoken as percentages for each screen: **X 0% (left) to 100% (right)**, **Y 0% (bottom) to 100% (top)**. With several monitors, each screen has its own 0–100% and is named when the pointer moves onto it.
 - **What is under the pointer** comes from four tiers: accessibility data, text recognition, color, then optional local AI.
 - **Ways to perceive it:** speech, stereo audio ticks (X pans left to right, Y raises the pitch), high-contrast on-screen rulers and crosshair, and short spoken descriptions from local vision AI.
 - **Voice as a hands-free keyboard:** "tab", "enter", "escape", "three pixels left", "go to x 30 y 70", "next screen", "click", "describe this", "what can I say".
@@ -28,7 +28,7 @@ CursorSight is a Windows desktop accessibility app for **blind and low-vision us
 |---|---|---|
 | Platform | **Windows only**, one bundle | Every layer uses Windows-only technology. Mac and Linux would be a different product. |
 | Settings format | **JSON** | Simple, readable; YAML was considered and rejected. |
-| Coordinates | **0â€“100% per screen** | Predictable on multi-monitor setups. |
+| Coordinates | **0–100% per screen** | Predictable on multi-monitor setups. |
 | Microphone | **Hands-free keyboard**, offline grammar; off until the user turns it on (Push to Talk or Always Listening) | What blind users need most; it never sends audio anywhere. |
 | Edge wrap | Included (off by default) | Like PowerToys CursorWrap: push past an edge and the pointer comes back on the other side. |
 | Vision AI | **Plug and play through Ollama**, guided setup | A first-time user should be impressed, not frustrated. |
@@ -51,7 +51,7 @@ CursorSight is a Windows desktop accessibility app for **blind and low-vision us
 | Package | Version | Brings in | Used for |
 |---|---|---|---|
 | RapidOcrNet | 4.2.0 | Microsoft.ML.OnnxRuntime 1.29.0, SkiaSharp 3.119.1, Clipper2 2.0.0 | Offline text recognition (OCR), image handling |
-| System.Speech | 10.0.0 | â€“ | Offline text-to-speech and speech recognition |
+| System.Speech | 10.0.0 | – | Offline text-to-speech and speech recognition |
 
 Everything else is part of .NET itself: `System.Text.Json`, `System.Net.Http`, `System.Windows.Automation`, `System.Drawing` (GDI+).
 
@@ -77,7 +77,7 @@ Packaging/                    MSIX manifest, logos, build script
 
 ## How CursorSight finds out what is under the pointer
 
-A background tracking loop checks the pointer every **50 ms**. When the pointer rests for **250 ms** (the â€œdwellâ€), it inspects a small box around it. A pixel-difference check skips the work when nothing has changed. The tiers run in order and stop at the first useful answer:
+A background tracking loop checks the pointer every **50 ms**. When the pointer rests for **250 ms** (the “dwell”), it inspects a small box around it. A pixel-difference check skips the work when nothing has changed. The tiers run in order and stop at the first useful answer:
 
 1. **Windows UI Automation** (`System.Windows.Automation`): the name, type and value of the control under the pointer, the same data screen readers use. **Password fields are never read.**
 2. **OCR with RapidOcrNet:** the PaddleOCR v5 models run with ONNX Runtime on the CPU, fully offline. They ship inside the app (`models\v5\`) and load on first use.
@@ -91,14 +91,14 @@ A background tracking loop checks the pointer every **50 ms**. When the pointer 
 - Text-to-speech uses Windows SAPI voices with SSML.
 - Voice commands use a fixed offline grammar (no cloud dictation).
 - Audio ticks are generated in memory (stereo panning for X, pitch for Y).
-- Global shortcuts: Ctrl+Alt+Space (push-to-talk), Ctrl+Alt+Enter (whatâ€™s here), Ctrl+Alt+Esc (pause).
+- Global shortcuts: Ctrl+Alt+Space (push-to-talk), Ctrl+Alt+Enter (what’s here), Ctrl+Alt+Esc (pause).
 
 ---
 
 ## Local vision AI (Ollama)
 
 CursorSight never downloads models itself. It talks to a local Ollama server.  
-Recommended model: `qwen3-vl:4b-instruct` (â‰ˆ3.3 GB).  
+Recommended model: `qwen3-vl:4b-instruct` (≈3.3 GB).  
 Cloud models are refused. Screen content stays on the machine.
 
 ---
