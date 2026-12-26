@@ -16,6 +16,7 @@
 using CursorSight.Core.Platform;
 using CursorSight.Core.Settings;
 using CursorSight.Core.Speech;
+using SkiaSharp;
 
 namespace CursorSight.Core.Inspection;
 
@@ -28,18 +29,22 @@ public enum InspectMode
     ReadText
 }
 
-public sealed record InspectionResult(string Text, string Tier)
+/// <param name="IsPicture">The pointer is on a picture, which only vision AI can describe.</param>
+/// <param name="Area">The whole picture on the screen, if known.</param>
+public sealed record InspectionResult(string Text, string Tier, bool IsPicture = false, PixelRect? Area = null)
 {
     public static readonly InspectionResult Empty = new(string.Empty, "None");
 }
 
 /// <summary>
 /// Finds out what is under the pointer: Tier 1 accessibility, Tier 2 text recognition, Tier 3 color and brightness.
-/// Tier 4, local vision AI, streams its answer and is run by the engine, after <see cref="ProtectedFieldAsync"/>.
+/// Tier 4, local vision AI, streams its answer and is run by the engine, which asks for the element first.
 /// A password field ends the search: no tier may read it, whichever mode or settings are in use.
 /// </summary>
 public sealed class InspectionPipeline(IAccessibilityProbe? accessibility, IScreenCapture? capture, ITextRecognizer? ocr, Func<AppSettings> settings)
 {
+    private const int MaxPictureSide = 896;
+
     public static readonly TimeSpan ProbeTimeout = TimeSpan.FromMilliseconds(1500);
 
     public ScreenCrop? CaptureAround(in CursorSnapshot snap, int boxSize)
@@ -47,6 +52,33 @@ public sealed class InspectionPipeline(IAccessibilityProbe? accessibility, IScre
         if (capture == null) return null;
         PixelRect box = ScreenLayout.BoxAround(snap, boxSize);
         return capture.Capture(box) is { } bitmap ? new ScreenCrop(bitmap, snap.X - box.Left, snap.Y - box.Top) : null;
+    }
+
+    /// <summary>
+    /// What vision AI gets to see: the whole picture when its place is known, because a square around the pointer could
+    /// show no more than a cheek of a face. Otherwise a square of <paramref name="boxSize"/>. Large pictures are made smaller.
+    /// </summary>
+    public ScreenCrop? CapturePicture(in CursorSnapshot snap, PixelRect? area, int boxSize)
+    {
+        if (capture == null) return null;
+        PixelRect box = ScreenLayout.BoxAround(snap, boxSize);
+        if (area is { } a && a.Contains(snap.X, snap.Y))
+        {
+            int left = Math.Max(a.Left, snap.Screen.Left), top = Math.Max(a.Top, snap.Screen.Top);
+            var visible = new PixelRect(left, top, Math.Min(a.Right, snap.Screen.Right) - left, Math.Min(a.Bottom, snap.Screen.Bottom) - top);
+            // Small icons need their surroundings; an area as large as the screen is a page, not a picture.
+            bool page = (long)visible.Width * visible.Height > (long)snap.Screen.Width * snap.Screen.Height * 9 / 10;
+            if (Math.Min(visible.Width, visible.Height) >= 120 && !page) box = visible;
+        }
+        if (capture.Capture(box) is not { } bitmap) return null;
+        int x = snap.X - box.Left, y = snap.Y - box.Top;
+        double scale = (double)MaxPictureSide / Math.Max(bitmap.Width, bitmap.Height);
+        if (scale >= 1) return new ScreenCrop(bitmap, x, y);
+        using (bitmap)
+        {
+            var size = new SKImageInfo(Math.Max(1, (int)(bitmap.Width * scale)), Math.Max(1, (int)(bitmap.Height * scale)), SKColorType.Bgra8888, SKAlphaType.Opaque);
+            return bitmap.Resize(size, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear)) is { } small ? new ScreenCrop(small, (int)(x * scale), (int)(y * scale)) : null;
+        }
     }
 
     /// <summary>The control at a point, or null within <paramref name="timeout"/> if its app does not answer.</summary>
@@ -67,10 +99,6 @@ public sealed class InspectionPipeline(IAccessibilityProbe? accessibility, IScre
         }
     }
 
-    /// <summary>What to say instead of looking, when the pointer is on a password field. Null everywhere else.</summary>
-    public async Task<string?> ProtectedFieldAsync(CursorSnapshot snap, CancellationToken ct) =>
-        await ElementAtAsync(snap.X, snap.Y, ProbeTimeout, ct).ConfigureAwait(false) is { IsProtected: true } e ? Phrases.Element(e) : null;
-
     /// <summary>
     /// Inspects the area under the pointer. A <paramref name="crop"/> may be supplied to reuse an existing capture (the
     /// caller keeps ownership); otherwise one is taken when it is needed.
@@ -83,19 +111,26 @@ public sealed class InspectionPipeline(IAccessibilityProbe? accessibility, IScre
         AccessibleElement? element = await ElementAtAsync(snap.X, snap.Y, ProbeTimeout, ct).ConfigureAwait(false);
         if (element is { IsProtected: true }) return new InspectionResult(Phrases.Element(element), "Accessibility");
 
-        if (mode == InspectMode.Standard && s.EnableUia && element is { IsContainer: false })
-        {
-            string text = Phrases.Element(element);
-            if (text.Length > 0) return new InspectionResult(text, "Accessibility");
-        }
-
-        bool wantText = mode == InspectMode.ReadText || s.EnableOcr;
-        if (!wantText && !s.EnableColorFallback) return InspectionResult.Empty;
-
         ScreenCrop? owned = null;
         try
         {
-            ScreenCrop? c = crop ?? (owned = await Task.Run(() => CaptureAround(snap, s.CaptureBoxPx), ct).ConfigureAwait(false));
+            PixelRect? area = element is { IsContainer: false } ? element.Bounds : null;
+            bool picture = element is { IsPicture: true };
+            if (mode == InspectMode.Standard && s.EnableUia && element is { IsContainer: false })
+            {
+                string text = Phrases.Element(element);
+                if (text.Length > 0)
+                {
+                    // A link or button can be a photo as well. Only looked at when vision AI is there to describe it.
+                    if (!picture && s.EnableOllama && !element.IsPlainText && await CropAsync().ConfigureAwait(false) is { } around) picture = PictureDetector.LooksLikePhoto(around, wide: false);
+                    return new InspectionResult(text, "Accessibility", picture, area);
+                }
+            }
+
+            bool wantText = mode == InspectMode.ReadText || s.EnableOcr;
+            if (!wantText && !s.EnableColorFallback && !s.EnableOllama) return InspectionResult.Empty;
+
+            ScreenCrop? c = await CropAsync().ConfigureAwait(false);
             if (mode == InspectMode.ReadText)
             {
                 if (c == null) return new InspectionResult("Screen capture is unavailable.", "Text");
@@ -109,18 +144,24 @@ public sealed class InspectionPipeline(IAccessibilityProbe? accessibility, IScre
             }
             if (c == null) return InspectionResult.Empty;
 
+            picture = picture || PictureDetector.LooksLikePhoto(c, wide: true);
+            // Text recognition would read a caption beside the photo, or nonsense inside it.
+            if (picture && s.EnableOllama) return new InspectionResult("Picture.", "Picture", true, area);
+
             if (wantText && ocr != null)
             {
                 string? nearest = await ocr.NearestTextAsync(c, ct).ConfigureAwait(false);
-                if (!string.IsNullOrEmpty(nearest)) return new InspectionResult("Text: " + Phrases.EnsureSentence(nearest), "Text");
+                if (!string.IsNullOrEmpty(nearest)) return new InspectionResult("Text: " + Phrases.EnsureSentence(nearest), "Text", picture, area);
             }
             ct.ThrowIfCancellationRequested();
             string color = s.EnableColorFallback ? ColorDescriber.Describe(c) : string.Empty;
-            return color.Length > 0 ? new InspectionResult(color, "Color") : InspectionResult.Empty;
+            return color.Length > 0 ? new InspectionResult(color, "Color", picture, area) : new InspectionResult(string.Empty, "None", picture, area);
         }
         finally
         {
             owned?.Dispose();
         }
+
+        async Task<ScreenCrop?> CropAsync() => crop ?? (owned ??= await Task.Run(() => CaptureAround(snap, s.CaptureBoxPx), ct).ConfigureAwait(false));
     }
 }

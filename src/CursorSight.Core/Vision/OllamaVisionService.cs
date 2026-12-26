@@ -42,7 +42,7 @@ public sealed record OllamaStatus(bool IsRunning, IReadOnlyList<string> Models, 
 /// What CursorSight knows when it asks for a description: the pointer's spot in the crop, the title of the window in
 /// front, and the previous description when it is recent and in the same window. All of it stays on this PC.
 /// </summary>
-public sealed record VisionContext(int MarkX, int MarkY, string? Window = null, string? Previous = null);
+public sealed record VisionContext(int MarkX, int MarkY, string? Window = null, string? Previous = null, bool WholePicture = false);
 
 public sealed record OllamaModelEntry(string Name, string Digest, long SizeBytes)
 {
@@ -86,6 +86,17 @@ public sealed class OllamaVisionService
         "Never mention the ring, the pointer, the image, cropping or picture quality. No lists, no markdown.";
 
     /// <summary>
+    /// For a picture the pointer rests on: what it shows as a whole. No ring is drawn, because the model then names a
+    /// detail first ("the nose") and sometimes describes the ring.
+    /// </summary>
+    public const string PictureSystemPrompt =
+        "You are the eyes of a blind or low-vision person. The image is a picture on their screen, perhaps with a little of the page around it. " +
+        "Say what the picture shows in one or two short, plain sentences, under 35 words, that sound natural when spoken. " +
+        "Start with the main subject as a whole, such as a person, animal, object, place or chart. For a person, add what stands out, such as clothing, " +
+        "a hat, expression or what they are doing. Then say where they are, if it can be seen. Read any large words exactly as written. " +
+        "Do not guess who a person is. If you are not sure what something is, say \"looks like\". Never mention picture quality. No lists, no markdown.";
+
+    /// <summary>
     /// The question sent with each image, with what CursorSight knows about the moment: the window in front, and the
     /// last description if it was in the same window a moment ago, so the model can say what changed instead of repeating.
     /// </summary>
@@ -94,6 +105,7 @@ public sealed class OllamaVisionService
         var sb = new StringBuilder();
         string window = Shorten(context?.Window, 100);
         if (window.Length > 0) sb.Append("I am in the window \"").Append(window).Append("\". ");
+        if (context?.WholePicture == true) return sb.Append("What does this picture show?").ToString();
         string previous = Shorten(context?.Previous, 300);
         if (previous.Length > 0) sb.Append("Last time you said: \"").Append(previous).Append("\" ");
         sb.Append("What is at the marked spot now?");
@@ -349,7 +361,7 @@ public sealed class OllamaVisionService
     /// offline, the model is missing, cannot see images, or is an online (cloud) model. <paramref name="context"/> gives
     /// the pointer's spot in the crop (the centre if omitted), the window in front and the previous description.
     /// </summary>
-    public async Task<string> DescribeStreamingAsync(SKBitmap crop, Action<string>? onSentence, CancellationToken ct, VisionContext? context = null)
+    public async Task<string> DescribeStreamingAsync(SKBitmap crop, Action<string>? onSentence, CancellationToken ct, VisionContext? context = null, Action? onLoading = null)
     {
         ArgumentNullException.ThrowIfNull(crop);
         string model = (_model() ?? string.Empty).Trim();
@@ -359,15 +371,18 @@ public sealed class OllamaVisionService
         OllamaModelInfo info = await GetModelInfoAsync(model, ct).ConfigureAwait(false);
         if (!info.SupportsVision) throw new OllamaUnavailableException($"The model {model} cannot see images. Choose a vision model such as {AppSettingsModels.Recommended}.");
 
+        await EnsureLoadedAsync(model, onLoading, ct).ConfigureAwait(false);
+
+        bool whole = context?.WholePicture == true;
         string base64;
-        using (SKBitmap marked = MarkPointer(crop, context?.MarkX ?? crop.Width / 2, context?.MarkY ?? crop.Height / 2))
+        using (SKBitmap marked = whole ? crop.Copy() : MarkPointer(crop, context?.MarkX ?? crop.Width / 2, context?.MarkY ?? crop.Height / 2))
         using (SKData data = marked.Encode(SKEncodedImageFormat.Png, 100))
         {
             if (data == null) throw new InvalidOperationException("Could not encode the screen capture.");
             base64 = Convert.ToBase64String(data.AsSpan());
         }
 
-        JsonObject body = ChatBody(model, info, SystemPrompt, BuildDescribePrompt(context), base64, stream: true, maxTokens: 120);
+        JsonObject body = ChatBody(model, info, whole ? PictureSystemPrompt : SystemPrompt, BuildDescribePrompt(context), base64, stream: true, maxTokens: 120);
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(150));
@@ -471,6 +486,53 @@ public sealed class OllamaVisionService
         // Thinking makes small models slow and wordy; descriptions should start in seconds.
         if (info.SupportsThinking) body["think"] = false;
         return body;
+    }
+
+    private readonly Lock _loadLock = new();
+    private Task? _loading;
+
+    /// <summary>
+    /// Waits until the model is in memory. Ollama gives up loading when the request that started it is dropped, so a
+    /// description that is cancelled by the next pointer movement must not own the load, or it would never finish.
+    /// </summary>
+    private async Task EnsureLoadedAsync(string model, Action? onLoading, CancellationToken ct)
+    {
+        Task? loading;
+        lock (_loadLock) loading = _loading is { IsCompleted: false } ? _loading : null;
+        if (loading == null)
+        {
+            if (await IsLoadedAsync(model, ct).ConfigureAwait(false)) return;
+            bool mine = false;
+            lock (_loadLock)
+            {
+                if (_loading is not { IsCompleted: false })
+                {
+                    _loading = Task.Run(() => WarmUpAsync(CancellationToken.None), CancellationToken.None);
+                    mine = true;
+                }
+                loading = _loading;
+            }
+            if (mine) onLoading?.Invoke();
+        }
+        await loading.WaitAsync(ct).ConfigureAwait(false);
+    }
+
+    private async Task<bool> IsLoadedAsync(string model, CancellationToken ct)
+    {
+        if (!TryBuildUri("/api/ps", out Uri? uri, out _)) return false;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(5));
+        try
+        {
+            using HttpResponseMessage response = await Http.GetAsync(uri, timeout.Token).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode) return false;
+            JsonNode? root = JsonNode.Parse(await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false));
+            return root?["models"] is JsonArray models && models.Any(m => string.Equals(m?["name"]?.ToString(), model, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (Exception ex) when (ex is JsonException or HttpRequestException or IOException || (ex is OperationCanceledException && !ct.IsCancellationRequested))
+        {
+            return false; // Loading it reports what is wrong.
+        }
     }
 
     /// <summary>

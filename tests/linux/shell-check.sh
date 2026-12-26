@@ -100,7 +100,7 @@ look File
 xdotool key s
 look 'More Settings'
 xdotool key Return
-look Voice button:Close 'check box:Describe by itself when the pointer rests longer'
+look Voice button:Close 'check box:Describe everything by itself, not only pictures'
 xdotool key Escape
 look Status
 grep -q '"EnableOllama": true' "$XDG_CONFIG_HOME/CursorSight/settings.json"

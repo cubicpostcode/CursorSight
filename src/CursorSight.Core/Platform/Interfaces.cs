@@ -42,8 +42,11 @@ public interface IScreenCapture
 /// <summary>What accessibility says about a control.</summary>
 /// <param name="IsProtected">A password field. Its content is never read, and no other tier may look at it either.</param>
 /// <param name="IsContainer">A window, pane or document: too general to be a useful answer for a point.</param>
+/// <param name="IsPicture">An image or icon: its name, if it has one, says little about what it shows.</param>
+/// <param name="Bounds">Where it is on the screen, if known.</param>
 public sealed record AccessibleElement(
-    string Name, string Role, string Value = "", string State = "", bool IsProtected = false, bool IsContainer = false, bool IsPlainText = false);
+    string Name, string Role, string Value = "", string State = "", bool IsProtected = false, bool IsContainer = false, bool IsPlainText = false,
+    bool IsPicture = false, PixelRect? Bounds = null);
 
 public interface IAccessibilityProbe
 {

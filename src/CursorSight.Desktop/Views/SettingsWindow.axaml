@@ -33,7 +33,7 @@
         <ComboBox x:Name="ModelBox" ItemsSource="{Binding Models}" SelectedItem="{Binding Model}" AutomationProperties.Name="Vision AI model"
                   AutomationProperties.HelpText="{Binding ModelDescription}" />
         <TextBlock Text="{Binding ModelDescription}" TextWrapping="Wrap" Foreground="#C8C8C8" Margin="0,4,0,0" />
-        <CheckBox Content="_Describe by itself when the pointer rests longer" AutomationProperties.Name="Describe by itself when the pointer rests longer" IsChecked="{Binding AutoDescribe}" Margin="0,12,0,0" />
+        <CheckBox Content="_Describe everything by itself, not only pictures" AutomationProperties.Name="Describe everything by itself, not only pictures" IsChecked="{Binding AutoDescribe}" Margin="0,12,0,0" />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

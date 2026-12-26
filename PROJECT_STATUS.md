@@ -22,10 +22,10 @@ Everything below is automatic. Results: [CI runs](https://github.com/cubicpostco
 
 | System | Compiles | Automated tests passed | App window opened by a test | Used by a person |
 |---|---|---|---|---|
-| Windows x64 and ARM64 | Yes | 61: core, OCR, vision setup, 2 for the Windows layer | Yes, read back through UI Automation. Also opened on the owner's PC | No |
-| GNU/Linux X11, x64 and ARM64 | Yes | 69: core, OCR, vision setup, 9 integration | Yes, read back through AT-SPI | No |
+| Windows x64 and ARM64 | Yes | 69: core, OCR, vision, 2 for the Windows layer | Yes, read back through UI Automation. Also opened on the owner's PC | Briefly, by the owner |
+| GNU/Linux X11, x64 and ARM64 | Yes | 76: core, OCR, vision, 9 integration | Yes, read back through AT-SPI | No |
 | GNU/Linux Wayland | Same build | None | No | No |
-| macOS ARM64 | Yes | 59: core, OCR, vision setup | No | No |
+| macOS ARM64 | Yes | 67: core, OCR, vision | No | No |
 | macOS x64 | Not tried | None | No | No |
 
 The GNU/Linux integration tests use a real X server, AT-SPI, a GTK 3 app, Speech Dispatcher and PulseAudio, on a virtual display.
@@ -45,6 +45,7 @@ T = an automated test covers it on that system. B = built, not checked there by 
 | Screen capture for text, color and vision | B | T | – | – |
 | Text recognition engine | T | T | T (same build) | T, but no capture yet |
 | Guided setup for local vision AI (Ollama), fake server | T: steps, not the window | T | T: steps, not the window | T: steps, not the window |
+| Resting on a picture describes it, fake server | T: all but the system layer | T: all but the system layer | T: all but the system layer | T: all but the system layer |
 | Describing the screen with a real model | B: a drawn picture only, by hand | B | – | – |
 | Speech | B | T | B | – |
 | Position ticks and sounds | B | T | B | – |
@@ -63,6 +64,9 @@ T = an automated test covers it on that system. B = built, not checked there by 
 - Real Ollama 0.40.26 on the owner's PC (RTX 4050, 6 GB), 2026-12-26, with models already installed and a drawn picture:
   `qwen3-vl:4b-instruct` was ready after 25 s and `gemma4:e4b` after 97 s, both from cold. The first sentence came 1 to 2 s later,
   and both were right. The download, starting Ollama and a real screen have not been tried with a real Ollama.
+- The owner found that resting on a photo gave no description (vision AI was off, and nothing said so). Fixed on 2026-12-26 and
+  tried with a drawn face with a hat and the real `qwen3-vl:4b-instruct`. Not yet tried on photos in a real browser.
+- Photos with large flat areas may not be recognized when the app or page does not say that they are pictures. Ctrl+D always works.
 - What is under the pointer can interrupt the spoken setup messages. The status line keeps showing the progress.
 - Unlike 1.0, Feature Status does not say which version of a model is installed.
 - With the pointer on CursorSight's own Under pointer box, it reads its own changing text, and on Linux it does not name its own controls.

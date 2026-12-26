@@ -34,7 +34,7 @@ internal static class HelpTexts
 
         To use your voice, choose Voice, Microphone, Push to Talk. Then press {talkKey}, wait for the sound, and say "what can I say".
 
-        For descriptions of pictures and icons, choose Vision, Set Up Vision AI. It guides you through every step.
+        For descriptions of pictures and icons, choose Vision, Set Up Vision AI. It guides you through every step. After that, rest the pointer on a picture to hear what it shows.
 
         If something does not work, Help, Feature Status says what this computer supports and why.
         """;
@@ -42,7 +42,7 @@ internal static class HelpTexts
     public static string Shortcuts(string talkKey) => $"""
         In any app:
         {talkKey}: talk, when the microphone is on
-        Control+Alt+Enter: what's here. Twice quickly: where am I
+        Control+Alt+Enter: what's here, with a description if it is a picture. Twice quickly: where am I
         Control+Alt+Escape: pause or resume
 
         In the CursorSight window:

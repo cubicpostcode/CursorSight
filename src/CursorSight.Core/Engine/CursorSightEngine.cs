@@ -35,6 +35,9 @@ public sealed partial class CursorSightEngine : IDisposable
     /// <summary>Square sent to vision AI: a little more context than the text box, still quick to process.</summary>
     private const int DescribeBoxPx = 448;
 
+    /// <summary>For photos whose edges are not known.</summary>
+    private const int PhotoBoxPx = 640;
+
     /// <summary>Why something is being announced, which decides whether coordinates are said and repeats are skipped.</summary>
     private enum Trigger { Dwell, Recheck, Command, ReadText, Describe, AutoDescribe, WhatsHere, WhereAmI, PixelMove }
 
@@ -61,6 +64,8 @@ public sealed partial class CursorSightEngine : IDisposable
     private long _suppressCrossCueUntil, _lastWhatsHere = long.MinValue / 2;
     private int _wrapPush;
     private (string Text, string Window, long At) _lastDescription = (string.Empty, string.Empty, 0);
+    private (CursorSnapshot At, PixelRect? Area, long Until)? _picture;
+    private bool _pictureHintGiven, _pictureProblemGiven;
     private bool _disposed;
 
     public CursorSightEngine(PlatformServices platform, AppSettings settings, Action<AppSettings> save, ITextRecognizer ocr)
@@ -217,7 +222,7 @@ public sealed partial class CursorSightEngine : IDisposable
             bool moved = _lastInspected is not CursorSnapshot p || Math.Abs(p.X - snap.X) > 2 || Math.Abs(p.Y - snap.Y) > 2;
             // Without screen capture there is no picture to compare, so a resting pointer is inspected once.
             bool changed = hash != null && FrameTools.DiffPercent(_lastHash, hash) >= s.PixelDiffThreshold;
-            if ((dwell && moved) || changed)
+            if (((dwell && moved) || changed) && !IsBeingDescribed(snap))
             {
                 (_lastInspected, _lastHash) = (snap, hash);
                 Inspect(snap, crop, InspectMode.Standard, dwell ? Trigger.Dwell : Trigger.Recheck);
@@ -227,7 +232,7 @@ public sealed partial class CursorSightEngine : IDisposable
                 crop?.Dispose();
             }
         }
-        if (signals.HasFlag(TrackerSignals.LongDwell) && s.EnableOllama && s.AutoDescribeOnLongDwell) Describe(snap, Trigger.AutoDescribe);
+        if (signals.HasFlag(TrackerSignals.LongDwell) && s.EnableOllama && s.AutoDescribeOnLongDwell && !IsKnownPicture(snap, null)) Describe(snap, Trigger.AutoDescribe);
     }
 
     private bool ConsumeOwnMove(in CursorSnapshot snap)
@@ -326,6 +331,7 @@ public sealed partial class CursorSightEngine : IDisposable
                     InspectionResult result = await _pipeline.InspectAsync(snap, crop, mode, ct).ConfigureAwait(false);
                     ct.ThrowIfCancellationRequested();
                     Announce(snap, result.Text, trigger);
+                    if (result.IsPicture) await OnPictureAsync(snap, result.Area, trigger, cts).ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException)
@@ -344,7 +350,63 @@ public sealed partial class CursorSightEngine : IDisposable
         });
     }
 
-    /// <summary>Streams a vision description and speaks each sentence as it arrives, with a soft sound until the first one.</summary>
+    // ------------------------------------------------------------------ pictures
+
+    /// <summary>The same picture again: the pointer only drifted, or it moved inside a picture that was just described.</summary>
+    private bool IsKnownPicture(in CursorSnapshot snap, PixelRect? area)
+    {
+        lock (_lock)
+        {
+            if (_picture is not { } p || Environment.TickCount64 > p.Until || !p.At.IsSameScreen(snap)) return false;
+            return (area != null && area == p.Area) || (Math.Abs(p.At.X - snap.X) <= 40 && Math.Abs(p.At.Y - snap.Y) <= 40);
+        }
+    }
+
+    /// <summary>A hand never holds a mouse quite still, and that must not start a description over and over.</summary>
+    private bool IsBeingDescribed(in CursorSnapshot snap)
+    {
+        lock (_lock)
+        {
+            return _inspection != null && _inspectionIsDescribe && _picture is { } p && p.At.IsSameScreen(snap) &&
+                Math.Abs(p.At.X - snap.X) <= 40 && Math.Abs(p.At.Y - snap.Y) <= 40;
+        }
+    }
+
+    /// <summary>After the name of a picture: what it shows or, if vision AI is off, how to hear that.</summary>
+    private async Task OnPictureAsync(CursorSnapshot snap, PixelRect? area, Trigger trigger, CancellationTokenSource cts)
+    {
+        bool asked = trigger == Trigger.WhatsHere;
+        if (!asked && trigger is not (Trigger.Dwell or Trigger.Recheck or Trigger.Command)) return;
+        if (!_settings.EnableOllama)
+        {
+            if (!asked && _pictureHintGiven) return;
+            _pictureHintGiven = true;
+            _platform.Speech?.Enqueue("This looks like a picture. To hear what pictures show, choose Set Up Vision AI in the Vision menu.");
+            return;
+        }
+        if (!asked && IsKnownPicture(snap, area)) return;
+        lock (_lock)
+        {
+            if (!ReferenceEquals(_inspection, cts)) return;
+            _inspectionIsDescribe = true;
+            _picture = (snap, area, long.MaxValue);
+        }
+        bool done = false;
+        try
+        {
+            done = await DescribeAsync(snap, area, PhotoBoxPx, asked, wholePicture: true, cts.Token).ConfigureAwait(false);
+        }
+        finally
+        {
+            // Two minutes, so that coming back later describes it again.
+            lock (_lock)
+            {
+                if (_picture is { } p && p.At == snap) _picture = done ? (snap, area, Environment.TickCount64 + 120_000) : null;
+            }
+        }
+    }
+
+    /// <summary>The description the user asked for, or the automatic one after a long rest.</summary>
     private void Describe(CursorSnapshot snap, Trigger trigger)
     {
         if (BeginInspection(trigger) is not { } cts) return;
@@ -352,53 +414,19 @@ public sealed partial class CursorSightEngine : IDisposable
         _ = Task.Run(async () =>
         {
             CancellationToken ct = cts.Token;
-            Timer? busy = asked ? new Timer(_ => Cue(CueKind.Working), null, 1500, 1500) : null;
             try
             {
-                if (await _pipeline.ProtectedFieldAsync(snap, ct).ConfigureAwait(false) is { } refusal)
+                AccessibleElement? element = await _pipeline.ElementAtAsync(snap.X, snap.Y, InspectionPipeline.ProbeTimeout, ct).ConfigureAwait(false);
+                if (element is { IsProtected: true })
                 {
-                    if (asked) Say(refusal);
+                    if (asked) Say(Phrases.Element(element));
                     return;
                 }
-                using ScreenCrop? crop = _pipeline.CaptureAround(snap, Math.Max(_settings.CaptureBoxPx, DescribeBoxPx));
-                if (crop == null)
-                {
-                    if (asked) Say("Could not capture the screen here.");
-                    return;
-                }
-
-                ForegroundWindow front = _platform.Input?.GetForegroundWindow() ?? default;
-                string window = front.IsOwn ? string.Empty : front.Title ?? string.Empty;
-                (string Text, string Window, long At) last = _lastDescription;
-                bool recent = window.Length > 0 && window == last.Window && Environment.TickCount64 - last.At < 120_000;
-                string text = await _vision.DescribeStreamingAsync(crop.Bitmap, sentence =>
-                {
-                    if (ct.IsCancellationRequested) return;
-                    Interlocked.Exchange(ref busy, null)?.Dispose();
-                    _platform.Speech?.Enqueue(sentence);
-                }, ct, new VisionContext(crop.CursorX, crop.CursorY, window, recent ? last.Text : null)).ConfigureAwait(false);
-                ct.ThrowIfCancellationRequested();
-
-                if (text.Length > 0)
-                {
-                    _lastDescription = (text, window, Environment.TickCount64);
-                    _lastResult = _lastHeard = text;
-                    ResultChanged?.Invoke(text);
-                }
-                else if (asked)
-                {
-                    Say("The vision model gave no description. Try again, or move the pointer a little.");
-                }
+                await DescribeAsync(snap, element is { IsPicture: true } ? element.Bounds : null, DescribeBoxPx, asked, wholePicture: false, ct).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
                 // Replaced by newer pointer activity or a command.
-            }
-            catch (OllamaUnavailableException ex)
-            {
-                if (!asked || ct.IsCancellationRequested) return;
-                if (IsSetupProblem(ex)) OfferVision(VisionProblem(ex));
-                else Say(VisionProblem(ex));
             }
             catch (Exception ex)
             {
@@ -407,10 +435,67 @@ public sealed partial class CursorSightEngine : IDisposable
             }
             finally
             {
-                Interlocked.Exchange(ref busy, null)?.Dispose();
                 EndInspection(cts);
             }
         });
+    }
+
+    /// <summary>
+    /// Streams a vision description and speaks each sentence as it arrives, with a soft sound until the first one. The
+    /// caller has made sure that this is not a password field. Returns true if there was a description.
+    /// </summary>
+    private async Task<bool> DescribeAsync(CursorSnapshot snap, PixelRect? area, int box, bool asked, bool wholePicture, CancellationToken ct)
+    {
+        Timer? busy = new(_ => Cue(CueKind.Working), null, 1500, 1500);
+        try
+        {
+            using ScreenCrop? crop = _pipeline.CapturePicture(snap, area, Math.Max(_settings.CaptureBoxPx, box));
+            if (crop == null)
+            {
+                if (asked) Say("Could not capture the screen here.");
+                return false;
+            }
+
+            ForegroundWindow front = _platform.Input?.GetForegroundWindow() ?? default;
+            string window = front.IsOwn ? string.Empty : front.Title ?? string.Empty;
+            (string Text, string Window, long At) last = _lastDescription;
+            bool recent = window.Length > 0 && window == last.Window && Environment.TickCount64 - last.At < 120_000;
+            string text = await _vision.DescribeStreamingAsync(crop.Bitmap, sentence =>
+            {
+                if (ct.IsCancellationRequested) return;
+                Interlocked.Exchange(ref busy, null)?.Dispose();
+                _platform.Speech?.Enqueue(sentence);
+            }, ct, new VisionContext(crop.CursorX, crop.CursorY, window, recent ? last.Text : null, wholePicture),
+                () => _platform.Speech?.Enqueue("Loading the vision model. This can take a minute.")).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+
+            if (text.Length > 0)
+            {
+                _lastDescription = (text, window, Environment.TickCount64);
+                _lastResult = _lastHeard = text;
+                _pictureProblemGiven = false;
+                ResultChanged?.Invoke(text);
+                return true;
+            }
+            if (asked) Say("The vision model gave no description. Try again, or move the pointer a little.");
+        }
+        catch (OllamaUnavailableException ex)
+        {
+            if (ct.IsCancellationRequested) return false;
+            if (asked && IsSetupProblem(ex)) OfferVision(VisionProblem(ex));
+            else if (asked) Say(VisionProblem(ex));
+            else if (!_pictureProblemGiven)
+            {
+                // Once, not at every picture.
+                _pictureProblemGiven = true;
+                _platform.Speech?.Enqueue("Pictures cannot be described now. " + VisionProblem(ex));
+            }
+        }
+        finally
+        {
+            Interlocked.Exchange(ref busy, null)?.Dispose();
+        }
+        return false;
     }
 
     /// <summary>Why vision AI could not answer, set before <see cref="UiRequest.OfferVision"/> is raised.</summary>

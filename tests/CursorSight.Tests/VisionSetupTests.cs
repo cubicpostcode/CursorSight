@@ -34,6 +34,8 @@ internal sealed class FakeOllama : IDisposable
     public List<string> Models { get; } = [];
     public string Version = "0.40.0", Capabilities = "\"completion\",\"vision\"";
     public bool HoldDownload;
+    public Task ChatGate = Task.CompletedTask;
+    public volatile bool Loaded = true;
     public readonly TaskCompletionSource DownloadDropped = new(TaskCreationOptions.RunContinuationsAsynchronously);
     public int Port { get; }
 
@@ -70,6 +72,7 @@ internal sealed class FakeOllama : IDisposable
             switch (path)
             {
                 case "/api/tags": await Send("{\"models\":[" + string.Join(",", Models.Select(m => $"{{\"name\":\"{m}\",\"digest\":\"sha256:ab\",\"size\":1}}")) + "]}"); break;
+                case "/api/ps": await Send(Loaded ? "{\"models\":[{\"name\":\"qwen3-vl:4b-instruct\"}]}" : "{\"models\":[]}"); break;
                 case "/api/version": await Send($"{{\"version\":\"{Version}\"}}"); break;
                 case "/api/show": await Send($"{{\"capabilities\":[{Capabilities}]}}"); break;
                 case "/api/pull":
@@ -83,7 +86,10 @@ internal sealed class FakeOllama : IDisposable
                     Models.Add(System.Text.Json.Nodes.JsonNode.Parse(body)!["model"]!.GetValue<string>());
                     await Send("{\"status\":\"success\"}\n");
                     break;
-                case "/api/chat": await Send("{\"message\":{\"role\":\"assistant\",\"content\":\"A red square.\"},\"done\":true}\n"); break;
+                case "/api/chat":
+                    await ChatGate;
+                    Loaded = true;
+                    await Send("{\"message\":{\"role\":\"assistant\",\"content\":\"A red square.\"},\"done\":true}\n"); break;
             }
 
             async Task ReadMore()

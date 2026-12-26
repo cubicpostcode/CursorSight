@@ -25,7 +25,9 @@ the same report in Help, Feature Status and with `CursorSight --status`. `Platfo
 1. The accessibility service names the control.
 2. Text recognition reads the screen near the pointer.
 3. The main color and contrast.
-4. A local Ollama model describes the picture, if the user turned that on.
+4. A local Ollama model describes the picture, if the user turned that on. Resting on a picture is enough: the accessibility
+   role says so, or `PictureDetector` sees it in the pixels. The model gets the whole picture when its edges are known.
+   Loading the model does not stop when the pointer moves on.
 
 A password field ends the pipeline before anything is read or captured.
 

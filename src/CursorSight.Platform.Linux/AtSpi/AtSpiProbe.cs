@@ -25,7 +25,7 @@ namespace CursorSight.Platform.Linux.AtSpi;
 /// </summary>
 internal sealed class AtSpiProbe(AtSpiBus bus, X11Connection? x) : IAccessibilityProbe, IDisposable
 {
-    private const uint RolePassword = 40;
+    private const uint RolePassword = 40, RoleIcon = 26, RoleImage = 27;
     private const int StateActive = 1, StateChecked = 4, StateExpandable = 9, StateExpanded = 10, StateFocused = 12, StateIndeterminate = 32, StateCheckable = 41;
 
     /// <summary>Label, static text, paragraph, heading: the role adds nothing when the text itself is spoken.</summary>
@@ -195,7 +195,9 @@ internal sealed class AtSpiProbe(AtSpiBus bus, X11Connection? x) : IAccessibilit
         bool container = Containers.Contains(role);
         string value = !container && await Try(bus.HasTextAsync(n), false).ConfigureAwait(false)
             ? await Try(bus.TextAsync(n, 200), string.Empty).ConfigureAwait(false) : string.Empty;
-        return new AccessibleElement(name, roleName, value, state, IsContainer: container, IsPlainText: PlainText.Contains(role));
+        return new AccessibleElement(name, roleName, value, state, IsContainer: container, IsPlainText: PlainText.Contains(role),
+            IsPicture: role is RoleIcon or RoleImage,
+            Bounds: await Try(bus.ExtentsAsync(n, AtSpiBus.ScreenCoordinates), default).ConfigureAwait(false) is { Width: > 0, Height: > 0 } b ? b : null);
     }
 
     private static bool Has(ulong states, int bit) => (states & (1UL << bit)) != 0;

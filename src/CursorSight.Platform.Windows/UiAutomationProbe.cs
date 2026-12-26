@@ -15,6 +15,7 @@
 
 using System.Runtime.InteropServices;
 using System.Windows.Automation;
+using CursorSight.Core.Geometry;
 using CursorSight.Core.Platform;
 
 namespace CursorSight.Platform.Windows;
@@ -59,6 +60,7 @@ internal sealed class UiAutomationProbe(WindowsDesktop desktop) : IAccessibility
             : string.Empty;
         return new AccessibleElement(name, role, value, state,
             IsContainer: type == ControlType.Pane || type == ControlType.Window || type == ControlType.Document,
-            IsPlainText: type == ControlType.Text);
+            IsPlainText: type == ControlType.Text, IsPicture: type == ControlType.Image,
+            Bounds: info.BoundingRectangle is { IsEmpty: false } r ? new PixelRect((int)r.X, (int)r.Y, (int)r.Width, (int)r.Height) : null);
     }
 }
