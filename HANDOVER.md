@@ -4,11 +4,10 @@ Enough to resume without earlier conversations. Results and gaps are in [PROJECT
 
 ## Resume here
 
-1. Finish `src/CursorSight.Desktop`, test it on both systems, commit and push.
-2. GitHub Actions: Windows, Linux (with `tests/linux/run-integration.sh`) and macOS, only within the free allowance.
-3. ARCHITECTURE, ROADMAP, CLAUDE, AGENTS, README, licence audit of packages, models and assets.
-4. Tests for the Windows layer.
-5. Later: Linux voice commands, Wayland portals, the rest of macOS, packages.
+1. The owner tries 2.0 on Windows with a screen reader. The window has never been opened there, only built and asked for its status.
+2. Bring back the guided Ollama setup (reference: `legacy/CursorSight.Wpf/Views/MainWindow.xaml.cs`). Test it with a fake server.
+3. Compare 2.0 with 1.0 feature by feature, and add tests for the Windows layer.
+4. Packages, then the rest of [ROADMAP.md](ROADMAP.md).
 
 ## Build and test
 
@@ -20,12 +19,19 @@ dotnet build CursorSight.slnx -c Release
 
 Unit tests: build `tests/CursorSight.Tests`, then run the `CursorSight.Tests` program it makes. The Linux tests skip themselves elsewhere.
 
-Linux integration tests, from Windows through WSL (Ubuntu 26.04 with xvfb, openbox, at-spi2-core, speech-dispatcher,
-espeak-ng, pulseaudio, xdotool and python3-gi with GTK 3):
+Linux integration tests, from Windows through WSL (Ubuntu 26.04 with xvfb, openbox, picom, at-spi2-core,
+speech-dispatcher, espeak-ng, pulseaudio, xdotool, x11-utils and python3-gi with GTK 3):
 
 1. `dotnet publish tests/CursorSight.Tests -f net11.0 -c Release -r linux-x64 --self-contained -o <folder>`
 2. Copy that folder and `tests/linux` into the WSL home folder. Run as an ordinary user, not root.
 3. `./run-integration.sh <folder>/CursorSight.Tests`
+4. The same for the app: `./run-integration.sh <path>/shell-check.sh <folder with the CursorSight program>`
+
+Repeat both with `CURSORSIGHT_COMPOSITOR=0`. CI does all of this on every push to `refactor/**` (`.github/workflows/ci.yml`),
+on standard runners, which are free for public repositories.
+
+Traps: `xdotool key F10` sends Alt+F10 under Xvfb, so use key code 76. The AT-SPI client library remembers old states, so look
+again from a new process. After changing packages, run `dotnet restore --force-evaluate` and commit the lock files.
 
 `CursorSight --status` prints which features work on a computer and why others do not.
 
@@ -36,15 +42,7 @@ espeak-ng, pulseaudio, xdotool and python3-gi with GTK 3):
 - Do not test against the owner's real Ollama without asking; use a fake local server. Do not keep opening windows on their screen.
 - Do not claim that a system works without evidence.
 
-## Decisions
-
-- `legacy/CursorSight.Wpf` is 1.0, frozen as the reference for behaviour until 2.0 matches it.
-- Platforms are passed in as one `PlatformServices` record. No dependency-injection container.
-- `Avalonia.BuildServices` is excluded in every project that uses Avalonia, because it sends build statistics to its vendor.
-- A password field stops every tier, even with control naming off. 1.0 did not do this.
-- X11 is not used in a Wayland session, even when Xwayland is there, because it would give wrong answers.
-- X11 cannot hide the overlay from screen capture, so the area around the pointer stays clear.
-- Settings keep the 1.0 JSON format.
+Decisions and their reasons are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Waiting for the owner
 

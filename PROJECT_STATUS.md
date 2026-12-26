@@ -7,38 +7,57 @@ To continue the work, read [HANDOVER.md](HANDOVER.md).
 
 | Milestone | State |
 |---|---|
-| 1.0 compiles again (source encoding repaired), kept in `legacy/` | Done, pushed |
-| `CursorSight.Core`: geometry, engine, settings, voice grammar, OCR, local vision | Done, pushed |
-| Platform layers: Windows, GNU/Linux on X11 | Written, pushed |
-| Platform layer: macOS | First stage only: pointer position, screens, pointer moves |
-| Linux integration tests | Done, pushed |
-| `CursorSight.Desktop`: Avalonia window, menu, overlay, tray, settings | In progress |
-| GitHub Actions CI | Not started |
-| ARCHITECTURE, ROADMAP, CLAUDE, AGENTS, README, licence audit | Not started |
-| Packages for each system | Not started |
+| 1.0 compiles again (source encoding repaired), kept in `legacy/` | Done |
+| Shared core, Windows layer, GNU/Linux layer for X11 | Done, first version |
+| macOS layer | First stage: pointer position, screens, pointer moves |
+| Avalonia app: window, menu, rulers, tray, settings, help | Done, first version |
+| CI on five systems | Done |
+| Guided Ollama setup, packages, Wayland, Linux voice commands, rest of macOS | Not started |
 
 ## What was checked, and how
 
-"Compiles", "automated tests" and "used by a person" are different claims. Nothing in 2.0 has been used by a person yet,
-and nothing has been tried with a screen reader (Narrator, NVDA, JAWS, Orca or VoiceOver).
+**No person has used 2.0 yet, and no screen reader has been tried with it** (Narrator, NVDA, JAWS, Orca, VoiceOver).
+Everything below is automatic. CI run [51914109972](https://github.com/cubicpostcode/CursorSight/actions/runs/51914109972).
 
-| System | Compiles | Automated tests | Used by a person |
-|---|---|---|---|
-| Windows x64 | Platform layer: yes | Core only: 50 pass. The Windows layer has no tests of its own | No |
-| GNU/Linux X11 x64 | Yes | 58 pass (50 core, 8 integration) on Ubuntu 26.04 in WSL, virtual display | No |
-| GNU/Linux Wayland | Same build | None | No |
-| macOS | Yes, compiled on Windows | None | No |
-| ARM64, any system | Not tried | None | No |
+| System | Compiles | Automated tests passed | App window opened by a test | Used by a person |
+|---|---|---|---|---|
+| Windows x64 and ARM64 | Yes | 53: core, OCR, 2 for the Windows layer | No | No |
+| GNU/Linux X11, x64 and ARM64 | Yes | 59: core, OCR, 8 integration | Yes, read back through AT-SPI | No |
+| GNU/Linux Wayland | Same build | None | No | No |
+| macOS ARM64 | Yes | 51: core, OCR | No | No |
+| macOS x64 | Not tried | None | No | No |
 
-The 8 Linux integration tests use a real X server, AT-SPI, a GTK 3 app, Speech Dispatcher and PulseAudio. They cover the
-pointer, screens, capture, naming controls, password protection, clicks, keys, focus, shortcuts, speech and sound being accepted.
-They do not prove that sound can be heard.
+The GNU/Linux integration tests use a real X server, AT-SPI, a GTK 3 app, Speech Dispatcher and PulseAudio, on a virtual display.
+They show that speech and sound are accepted, not that they can be heard.
+
+## Feature parity
+
+T = an automated test covers it on that system. B = built, never run there by a test or a person. L = works with a limit. – = not available, and the app says why.
+
+| Feature | Windows | Linux X11 | Linux Wayland | macOS |
+|---|---|---|---|---|
+| Pointer position, percent for each screen | B | T | – | B |
+| Move and click the pointer | B | T | – | L: moves only, B |
+| Name the control under the pointer | B | T | – | – |
+| Read the focused control | B | T | B | – |
+| Password fields never read | B | T | B | – |
+| Screen capture for text, color and vision | B | T | – | – |
+| Text recognition engine | T | T | T (same build) | T, but no capture yet |
+| Local vision AI (Ollama) | B | B | – | – |
+| Speech | B | T | B | – |
+| Position ticks and sounds | B | T | B | – |
+| Voice commands | B | – | – | – |
+| Shortcuts in every app | B | T | – | – |
+| Rulers and crosshair | B | T, L: clear around the pointer, needs a compositor | – | – |
+| Edge wrap | B | B | – | – |
+| Menu, keyboard use, names for screen readers | B | T | B | B |
+| Settings file, same format as 1.0 | T | T | T (same build) | T |
+
+"Windows B" means the 2.0 code there is new or moved from 1.0 and reports itself as available, but was not run against real apps.
 
 ## Known problems
 
-- Linux has no voice commands yet.
-- On Wayland, pointer, capture, input and overlay are reported as unavailable. "What's here" reads the focused control.
-- macOS has no speech, screen capture or accessibility reading yet.
-- `Packaging/build-msix.ps1` was not run after its paths changed. It still builds 1.0.
-- README still describes 1.0 for Windows only.
-- Text recognition in 2.0 has not been tried on real images.
+- The guided Ollama setup from 1.0 is missing. 2.0 checks Ollama and explains what to do.
+- ONNX Runtime 1.29 has no build for Intel Macs, so text recognition cannot work there.
+- `Packaging/build-msix.ps1` was not run after its paths changed. It still builds 1.0, and the third-party notices cover 1.0 only.
+- No known vulnerable packages on 2026-12-26. Licences: [THIRD-PARTY.md](THIRD-PARTY.md).
