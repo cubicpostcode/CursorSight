@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the GNU/Linux integration tests in a private virtual X11 desktop, with its own D-Bus session, accessibility bus,
 # speech service and sound server. Nothing touches the user's real session.
+# CURSORSIGHT_COMPOSITOR=0 leaves out the compositor, as on some light desktops.
 #   usage: run-integration.sh <command that runs the tests> [arguments...]
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -10,11 +11,13 @@ export XDG_SESSION_TYPE=x11 GDK_BACKEND=x11 NO_AT_BRIDGE=0 LIBGL_ALWAYS_SOFTWARE
 unset WAYLAND_DISPLAY PULSE_SERVER
 mkdir -p "$XDG_RUNTIME_DIR" "$XDG_CONFIG_HOME" "$HOME"; chmod 700 "$XDG_RUNTIME_DIR"
 export CURSORSIGHT_SAMPLE_LOG="$work/sample.log" CURSORSIGHT_INTEGRATION=1
+export CURSORSIGHT_COMPOSITOR=${CURSORSIGHT_COMPOSITOR:-1} TMPDIR="$XDG_RUNTIME_DIR"
 : > "$CURSORSIGHT_SAMPLE_LOG"
 
 cat > "$work/session.sh" <<'S'
 set -eu
 openbox >/dev/null 2>&1 &
+if [ "$CURSORSIGHT_COMPOSITOR" = 1 ]; then picom --backend xrender --config /dev/null >/dev/null 2>&1 & fi
 pulseaudio --daemonize=no --exit-idle-time=-1 -n -L "module-null-sink" -L "module-native-protocol-unix" >/dev/null 2>&1 &
 speech-dispatcher --spawn >/dev/null 2>&1 || true
 python3 "$HERE/sample_window.py" "$CURSORSIGHT_SAMPLE_LOG" &

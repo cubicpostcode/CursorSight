@@ -81,7 +81,11 @@ public sealed class LinuxIntegrationTests : IAsyncLifetime
     public void Everything_but_voice_is_available_on_x11()
     {
         Assert.Equal("GNU/Linux, X11", _p.Name);
-        Assert.Equal([Capability.VoiceCommands], _p.Capabilities.All.Where(c => c.Status.Level == SupportLevel.Unavailable).Select(c => c.Capability));
+        // Without a compositor the rulers would cover the screen in black, so they must be reported as unavailable.
+        bool compositor = Environment.GetEnvironmentVariable("CURSORSIGHT_COMPOSITOR") == "1";
+        Assert.Equal(compositor, _p.Overlay!.CanShowOverlay);
+        Capability[] missing = compositor ? [Capability.VoiceCommands] : [Capability.Overlay, Capability.VoiceCommands];
+        Assert.Equal(missing, _p.Capabilities.All.Where(c => c.Status.Level == SupportLevel.Unavailable).Select(c => c.Capability));
     }
 
     [Fact]

@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFrameworks>net11.0</TargetFrameworks>
-    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('Windows'))">net11.0;net11.0-windows</TargetFrameworks>
+    <!-- Both on every system, so that the lock file is the same everywhere. Build one with -f. -->
+    <TargetFrameworks>net11.0;net11.0-windows</TargetFrameworks>
     <TargetFramework />
     <NoWarn>$(NoWarn);xUnit1051</NoWarn>
   </PropertyGroup>

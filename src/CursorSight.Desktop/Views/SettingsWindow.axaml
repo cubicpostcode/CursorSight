@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CursorSight.Desktop.ViewModels"
+        x:Class="CursorSight.Desktop.Views.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
+        Title="More Settings" Icon="/Assets/CursorSight.ico"
+        Width="560" Height="640" Background="Black" WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <Style Selector="Label"><Setter Property="Margin" Value="0,10,0,2" /></Style>
+    <Style Selector="ComboBox"><Setter Property="HorizontalAlignment" Value="Stretch" /></Style>
+    <Style Selector="NumericUpDown"><Setter Property="FormatString" Value="0" /></Style>
+  </Window.Styles>
+  <DockPanel Margin="16">
+    <Button DockPanel.Dock="Bottom" Content="_Close" IsCancel="True" Click="OnClose" HorizontalAlignment="Right" Margin="0,12,0,0" />
+    <ScrollViewer Focusable="False">
+      <StackPanel Margin="0,0,16,0">
+        <Label Target="Voice" Content="_Voice" />
+        <ComboBox x:Name="Voice" ItemsSource="{Binding Voices}" SelectedItem="{Binding Voice}" AutomationProperties.Name="Voice" />
+        <Label Target="Rate" Content="Speech _rate, from -5 to 5" />
+        <NumericUpDown x:Name="Rate" Minimum="-5" Maximum="5" Value="{Binding SpeechRate}" AutomationProperties.Name="Speech rate, from minus 5 to 5" />
+        <Label Target="SpeechVolumeBox" Content="_Speech volume, percent" />
+        <NumericUpDown x:Name="SpeechVolumeBox" Minimum="0" Maximum="100" Increment="5" Value="{Binding SpeechVolume}" AutomationProperties.Name="Speech volume, percent" />
+        <Label Target="TickVolumeBox" Content="Sou_nd volume, percent" />
+        <NumericUpDown x:Name="TickVolumeBox" Minimum="0" Maximum="100" Increment="5" Value="{Binding TickVolume}" AutomationProperties.Name="Sound volume, percent" />
+        <Label Target="ColorBox" Content="Ruler co_lor" />
+        <ComboBox x:Name="ColorBox" ItemsSource="{Binding Colors}" SelectedItem="{Binding Color}" AutomationProperties.Name="Ruler color" />
+        <Label Target="Thickness" Content="Ruler _thickness" />
+        <NumericUpDown x:Name="Thickness" Minimum="1" Maximum="8" Value="{Binding LineThickness}" AutomationProperties.Name="Ruler thickness" />
+        <Label Target="OpacityBox" Content="Ruler _opacity, percent" />
+        <NumericUpDown x:Name="OpacityBox" Minimum="10" Maximum="100" Increment="10" Value="{Binding OpacityPercent}" AutomationProperties.Name="Ruler opacity, percent" />
+        <CheckBox Content="_Hide the rulers from screen sharing and capture" IsVisible="{Binding CanHideFromCapture}" IsChecked="{Binding HideRulersFromCapture}" Margin="0,12,0,0" />
+        <Label Target="ModelBox" Content="Vision AI _model" />
+        <ComboBox x:Name="ModelBox" ItemsSource="{Binding Models}" SelectedItem="{Binding Model}" AutomationProperties.Name="Vision AI model"
+                  AutomationProperties.HelpText="{Binding ModelDescription}" />
+        <TextBlock Text="{Binding ModelDescription}" TextWrapping="Wrap" Foreground="#C8C8C8" Margin="0,4,0,0" />
+        <CheckBox Content="_Describe by itself when the pointer rests longer" IsChecked="{Binding AutoDescribe}" Margin="0,12,0,0" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

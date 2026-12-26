@@ -145,6 +145,9 @@ public interface IPointerMotion : IDisposable
 /// <summary>Native window changes the UI toolkit does not offer.</summary>
 public interface IOverlayHost
 {
+    /// <summary>False if a transparent window would hide the screen here. May change while running.</summary>
+    bool CanShowOverlay => true;
+
     /// <summary>
     /// True when the system can keep the rulers out of screen captures. When false, the overlay leaves the area around the
     /// pointer empty instead, so text recognition never reads the rulers.

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>CursorSight</AssemblyName>
+    <!-- Both on every system, so that the lock file is the same everywhere. Build one with -f. -->
+    <TargetFrameworks>net11.0;net11.0-windows</TargetFrameworks>
+    <TargetFramework />
+    <ApplicationIcon>Assets\CursorSight.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <Description>Tells blind and low-vision people what is under the mouse pointer and where it is.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <InternalsVisibleTo Include="CursorSight.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <!-- Sends statistics about each build, with the project name, to its vendor. CursorSight has no telemetry, also not
+         for the people who build it. -->
+    <PackageReference Include="Avalonia.BuildServices" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <ProjectReference Include="..\CursorSight.Core\CursorSight.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <ProjectReference Include="..\CursorSight.Platform.Linux\CursorSight.Platform.Linux.csproj" />
+    <ProjectReference Include="..\CursorSight.Platform.MacOS\CursorSight.Platform.MacOS.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0-windows'">
+    <ProjectReference Include="..\CursorSight.Platform.Windows\CursorSight.Platform.Windows.csproj" />
+  </ItemGroup>
+</Project>

@@ -118,6 +118,7 @@ internal static unsafe partial class Xlib
     [LibraryImport(X11)] public static partial int XDestroyImage(XImage* image);
     [LibraryImport(X11)] public static partial int XGetWindowProperty(nint d, nuint w, nuint property, nint offset, nint length, int delete, nuint type, out nuint actualType, out int format, out nuint items, out nuint bytesAfter, out nint data);
     [LibraryImport(X11)] public static partial int XSendEvent(nint d, nuint w, int propagate, nint mask, XEvent* e);
+    [LibraryImport(X11)] public static partial nuint XGetSelectionOwner(nint d, nuint selection);
     [LibraryImport(X11)] public static partial int XMoveResizeWindow(nint d, nuint w, int x, int y, uint width, uint height);
     [LibraryImport(X11)] public static partial int XRaiseWindow(nint d, nuint w);
     [LibraryImport(X11)] public static partial byte XKeysymToKeycode(nint d, nuint keysym);

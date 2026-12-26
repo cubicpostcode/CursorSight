@@ -187,6 +187,15 @@ internal sealed unsafe class X11Desktop(X11Connection x) : IPointer, IScreenCapt
 
     public bool CanHideFromCapture => false;
 
+    /// <summary>
+    /// Without a compositor a "transparent" window is solid black and would hide the whole screen. A compositor owns this
+    /// selection for as long as it runs.
+    /// </summary>
+    public bool CanShowOverlay
+    {
+        get { lock (x.Gate) return XGetSelectionOwner(x.Display, x.Atom("_NET_WM_CM_S0")) != 0; }
+    }
+
     public void MakeClickThrough(nint window, bool hideFromCapture)
     {
         // An empty input region lets every click and pointer query pass through to the window below.

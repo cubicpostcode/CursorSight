@@ -1,0 +1,45 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CursorSight.Desktop.ViewModels"
+        x:Class="CursorSight.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="CursorSight" Icon="/Assets/CursorSight.ico"
+        Width="760" Height="460" MinWidth="420" MinHeight="300"
+        Background="Black" WindowStartupLocation="CenterScreen">
+  <Window.Styles>
+    <Style Selector="MenuItem" x:DataType="vm:MenuNode">
+      <Setter Property="Header" Value="{Binding Header}" />
+      <Setter Property="ItemsSource" Value="{Binding Children}" />
+      <Setter Property="Command" Value="{Binding Command}" />
+      <Setter Property="InputGesture" Value="{Binding Gesture}" />
+      <Setter Property="ToggleType" Value="{Binding Toggle}" />
+      <Setter Property="IsChecked" Value="{Binding IsChecked, Mode=OneWay}" />
+      <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="Foreground" Value="#C8C8C8" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="Margin" Value="0,12,0,2" />
+    </Style>
+    <Style Selector="TextBox.value">
+      <Setter Property="IsReadOnly" Value="True" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="FontSize" Value="24" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+  </Window.Styles>
+  <DockPanel>
+    <Menu x:Name="MainMenu" DockPanel.Dock="Top" ItemsSource="{Binding Menu}" FontSize="16" AutomationProperties.Name="Main menu" />
+    <ScrollViewer Padding="16" Focusable="False">
+      <StackPanel>
+        <TextBlock Classes="label" Text="Status" />
+        <TextBox Classes="value" x:Name="StatusBox" Text="{Binding Status, Mode=OneWay}" AutomationProperties.Name="Status" />
+        <TextBlock Classes="label" Text="Position" />
+        <TextBox Classes="value" Text="{Binding Position, Mode=OneWay}" AutomationProperties.Name="Position" />
+        <TextBlock Classes="label" Text="Under pointer" />
+        <TextBox Classes="value" x:Name="ResultBox" Text="{Binding Result, Mode=OneWay}" AutomationProperties.Name="Under pointer"
+                 AutomationProperties.LiveSetting="{Binding ResultLiveSetting}" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

@@ -54,14 +54,14 @@ public static class LinuxPlatform
         return new PlatformServices
         {
             Name = wayland ? "GNU/Linux, Wayland" : x != null ? "GNU/Linux, X11" : "GNU/Linux, no display",
-            Capabilities = Report(wayland, x != null, events, probe != null, speech != null, audio != null, portals),
+            Capabilities = Report(wayland, x != null, desktop is { CanShowOverlay: true }, events, probe != null, speech != null, audio != null, portals),
             Pointer = desktop, Capture = desktop, Input = desktop, Overlay = desktop,
             Shortcuts = events, Motion = events is { HasRawMotion: true } ? events : null,
             Accessibility = probe, Speech = speech, Audio = audio
         };
     }
 
-    internal static CapabilityReport Report(bool wayland, bool x11, X11Events? events, bool atSpi, bool speech, bool audio, Portals portals)
+    internal static CapabilityReport Report(bool wayland, bool x11, bool canShowOverlay, X11Events? events, bool atSpi, bool speech, bool audio, Portals portals)
     {
         CapabilityStatus Display(string portal, uint version) =>
             x11 ? CapabilityStatus.Available
@@ -77,7 +77,8 @@ public static class LinuxPlatform
             [Capability.ScreenCapture] = Display("ScreenCast", portals.ScreenCast),
             [Capability.KeyboardInput] = Display("RemoteDesktop", portals.RemoteDesktop),
             [Capability.GlobalShortcuts] = Display("GlobalShortcuts", portals.GlobalShortcuts),
-            [Capability.Overlay] = x11 ? CapabilityStatus.Limited("The area around the pointer stays clear, so text recognition never reads the rulers.")
+            [Capability.Overlay] = x11 && !canShowOverlay ? CapabilityStatus.Unavailable("This desktop has no compositor, so the rulers would cover the screen in black.")
+                : x11 ? CapabilityStatus.Limited("The area around the pointer stays clear, so text recognition never reads the rulers.")
                 : CapabilityStatus.Unavailable("Wayland does not let apps place a window over the whole screen."),
             [Capability.EdgeWrap] = events is { HasRawMotion: true } ? CapabilityStatus.Available
                 : CapabilityStatus.Unavailable(wayland ? "Wayland does not let apps move the pointer." : "The X server has no XInput 2."),
