@@ -42,13 +42,16 @@ while len(answered) < 2:
             names = {n for _, n, _ in found}
             if found and (app.get_name(), *sorted(names)) not in seen:
                 seen.add((app.get_name(), *sorted(names)))
-                print("Question from", app.get_name(), sorted(names), flush=True)
+                print("Question from", app.get_name(), sorted((r, n) for r, n, _ in found), flush=True)
             if "Share" in names and "share" not in answered:
                 # One screen is chosen from the start. Pressing it would take it out again.
                 for role, name, node in found:
                     if role == "toggle button" and not node.get_state_set().contains(Atspi.StateType.PRESSED):
                         press([(role, name, node)], role)
-                press(found, "switch", "Allow Remote Interaction")
+                # A switch in GNOME 50, but not in every version.
+                for role, name, node in found:
+                    if name == "Allow Remote Interaction" and not node.get_state_set().contains(Atspi.StateType.CHECKED):
+                        press([(role, name, node)], role)
                 time.sleep(0.5)
                 if press(controls(app), "button", "Share"):
                     answered.add("share")
