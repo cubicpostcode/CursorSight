@@ -5,7 +5,7 @@ Order: keep what Windows has, then GNU/Linux, then macOS. State and evidence are
 ## Before a 2.0 beta
 
 - Use by people with Narrator or NVDA on Windows and with Orca on GNU/Linux.
-- Try the model download and descriptions of real screens with a real Ollama.
+- Descriptions of real screens with a real Ollama. A Store package that may install Ollama itself.
 - More tests for the Windows layer. Fair comparison of 2.0 with 1.0, feature by feature.
 - Packages: MSIX for Windows; for GNU/Linux a tar archive first, then deb or Flatpak.
 - Third-party notices made for each package.

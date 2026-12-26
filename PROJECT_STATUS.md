@@ -12,7 +12,7 @@ To continue the work, read [HANDOVER.md](HANDOVER.md).
 | macOS layer | First stage: pointer position, screens, pointer moves |
 | Avalonia app: window, menu, rulers, tray, settings, help | Done, first version |
 | CI on five systems | Done |
-| Guided Ollama setup | Done. Tested with a fake server, and by hand with a real Ollama |
+| Vision AI setup with one OK, offered at the first start | Done. Installs Ollama and the model for real on empty Windows x64 and Ubuntu x64 machines in CI |
 | Packages, Wayland, Linux voice commands, rest of macOS | Not started |
 
 ## What was checked, and how
@@ -22,8 +22,8 @@ Everything else below is automatic. Results: [CI runs](https://github.com/cubicp
 
 | System | Compiles | Automated tests passed | App window opened by a test | Used by a person |
 |---|---|---|---|---|
-| Windows x64 and ARM64 | Yes | 69: core, OCR, vision, 2 for the Windows layer | Yes, read back through UI Automation. Also opened on the owner's PC | Briefly, by the owner |
-| GNU/Linux X11, x64 and ARM64 | Yes | 76: core, OCR, vision, 9 integration | Yes, read back through AT-SPI | No |
+| Windows x64 and ARM64 | Yes | 76: core, OCR, vision, 3 for the Windows layer | Yes, read back through UI Automation. Also opened on the owner's PC | Briefly, by the owner |
+| GNU/Linux X11, x64 and ARM64 | Yes | 83: core, OCR, vision, 9 integration | Yes, read back through AT-SPI | No |
 | GNU/Linux Wayland | Same build | None | No | No |
 | macOS ARM64 | Yes | 67: core, OCR, vision | No | No |
 | macOS x64 | Not tried | None | No | No |
@@ -45,6 +45,7 @@ T = an automated test covers it on that system. B = built, not checked there by 
 | Screen capture for text, color and vision | B | T | – | – |
 | Text recognition engine | T | T | T (same build) | T, but no capture yet |
 | Guided setup for local vision AI (Ollama), fake server | T: steps, not the window | T | T: steps, not the window | T: steps, not the window |
+| Installing Ollama and the model for you | T: x64, for real in CI. Dialog checked on x64 and ARM64 | T: x64, for real in CI | – | – : opens the download page |
 | Resting on a picture describes it, fake server | T: all but the system layer | T: all but the system layer | T: all but the system layer | T: all but the system layer |
 | Describing the screen with a real model | B: a drawn picture only, by hand | B | – | – |
 | Speech | B | T | B | – |
@@ -63,7 +64,10 @@ T = an automated test covers it on that system. B = built, not checked there by 
 - On Windows ARM64 the test machine keeps another window in front, so focus and keyboard use are checked on x64 only.
 - Real Ollama 0.40.26 on the owner's PC (RTX 4050, 6 GB), 2026-12-26, with models already installed and a drawn picture:
   `qwen3-vl:4b-instruct` was ready after 25 s and `gemma4:e4b` after 97 s, both from cold. The first sentence came 1 to 2 s later,
-  and both were right. The download, starting Ollama and a real screen have not been tried with a real Ollama.
+  and both were right. A real screen has not been tried with a real Ollama.
+- Real installation in CI, 2026-12-26: from one OK to "ready" in about 2.5 minutes on Windows and 1.5 on Ubuntu, on a very fast connection.
+  Without a graphics card the first description took 30 to 50 seconds. Not tried for real: ARM64, another folder or drive, updating an old Ollama.
+- CursorSight installs one tested Ollama version. On GNU/Linux it stays at that version, because nothing updates it there.
 - The owner found that resting on a photo gave no description (vision AI was off, and nothing said so). Fixed on 2026-12-26 and
   tried with a drawn face with a hat and the real `qwen3-vl:4b-instruct`. Not yet tried on photos in a real browser.
 - Photos with large flat areas may not be recognized when the app or page does not say that they are pictures. Ctrl+D always works.
