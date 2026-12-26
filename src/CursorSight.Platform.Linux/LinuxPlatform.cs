@@ -79,9 +79,9 @@ public static class LinuxPlatform
             [Capability.GlobalShortcuts] = Display("GlobalShortcuts", portals.GlobalShortcuts),
             [Capability.Overlay] = x11 && !canShowOverlay ? CapabilityStatus.Unavailable("This desktop has no compositor, so the rulers would cover the screen in black.")
                 : x11 ? CapabilityStatus.Limited("The area around the pointer stays clear, so text recognition never reads the rulers.")
-                : CapabilityStatus.Unavailable("Wayland does not let apps place a window over the whole screen."),
+                : CapabilityStatus.Unavailable(wayland ? "Wayland does not let apps place a window over the whole screen." : "No X11 display was found."),
             [Capability.EdgeWrap] = events is { HasRawMotion: true } ? CapabilityStatus.Available
-                : CapabilityStatus.Unavailable(wayland ? "Wayland does not let apps move the pointer." : "The X server has no XInput 2."),
+                : CapabilityStatus.Unavailable(wayland ? "Wayland does not let apps move the pointer." : x11 ? "The X server has no XInput 2." : "No X11 display was found."),
             [Capability.AccessibleObjects] = !atSpi ? CapabilityStatus.Unavailable("The AT-SPI accessibility service is not running.")
                 : x11 ? CapabilityStatus.Available
                 : CapabilityStatus.Unavailable("Wayland does not tell apps where the pointer is. The focused control can still be read."),
