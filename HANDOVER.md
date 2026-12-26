@@ -43,6 +43,9 @@ Vision installation: `VisionSetup` (steps and the question), `IOllamaProgram` (o
 change `OllamaPackage.Release`, and the sizes and SHA-256 sums in `WindowsOllama` and `LinuxOllama`. Then push a commit with `[real install]` in its
 message: CI installs everything for real on empty Windows and Linux machines, and once more from the installed Store package. Never set `CURSORSIGHT_REAL_INSTALL` on a computer somebody uses.
 
+GNU/Linux packages: `Packaging/linux/build.sh`. With `[package]` in the commit message, or when started by hand, CI builds them for x64 and ARM64 and
+installs them in empty Debian and Ubuntu containers (`tests/linux/package-check.sh`). They can be downloaded from that run for two weeks.
+
 Store package: `Packaging/build-msix.ps1` (needs the Windows SDK). If it says that the notices do not match, run `Packaging/make_notices.py` after it.
 `tests/windows/package-check.ps1` checks the installed package, on CI only.
 

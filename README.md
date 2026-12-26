@@ -24,6 +24,15 @@ Password fields are never read. The microphone is off until you turn it on. The 
 [Ollama](https://ollama.com) on the same computer, after you turn on vision AI. If you accept the recommended installation,
 CursorSight downloads Ollama's official installer from its GitHub page, checks that it is unchanged, and Ollama downloads the model.
 
+## GNU/Linux packages
+
+There is no release of 2.0 yet. `Packaging/linux/build.sh` makes both packages, for x64 or ARM64:
+
+- `.deb` for Debian 12, Ubuntu 22.04 and newer. It brings what it needs: `sudo apt install ./cursorsight_*.deb`
+- `.tar.xz` for other systems. Unpack it and run `./install.sh`. It installs for you only, without a password, and `./install.sh --remove` undoes it.
+
+CursorSight needs a desktop that uses X11, such as Xfce, MATE or Cinnamon. New versions of GNOME offer only Wayland, where most functions are missing.
+
 ## Build
 
 Install the .NET 11 SDK, then:

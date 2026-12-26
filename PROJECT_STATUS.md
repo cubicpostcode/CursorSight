@@ -15,7 +15,8 @@ To continue the work, read [HANDOVER.md](HANDOVER.md).
 | Vision AI setup with one OK, offered at the first start | Done. Installs Ollama and the model for real on empty Windows x64 and Ubuntu x64 machines in CI |
 | Store package (MSIX), Windows x64 | Done, tested as an installed package in CI. Not submitted |
 | GNU/Linux voice commands, offline, with the speech model included | Done. Not tried by a person |
-| Other packages, Wayland, rest of macOS | Not started |
+| GNU/Linux packages, x64 and ARM64: .deb and archive with installer | Done, installed on empty systems in CI. Not released |
+| Wayland, rest of macOS | Not started |
 
 ## What was checked, and how
 
@@ -74,6 +75,9 @@ T = an automated test covers it on that system. B = built, not checked there by 
 - GNU/Linux voice commands, tried with synthetic voices only, 2026-12-26: two natural-sounding Windows voices got 38 of 39 commands right, and the miss
   ("backspace") is fixed. Three robotic espeak-ng voices got 33 to 36. None of 25 ordinary sentences set off a command. A command said right after
   other talk, without a pause, is ignored. English only. Real people, accents, noise and microphones have not been tried.
+- GNU/Linux packages: installed in empty containers in CI on 2026-12-26, x64 and ARM64: Debian 12 and 13, Ubuntu 22.04, 24.04 and 26.04. Both the .deb and the archive
+  install, start, find the speech recognizer and are removed completely. The window was used by keyboard on a virtual desktop. Not tried: a real
+  desktop, a software center, Fedora, Arch or openSUSE, and speaking a command to the installed package.
 - CursorSight installs one tested Ollama version. On GNU/Linux it stays at that version, because nothing updates it there.
 - The owner found that resting on a photo gave no description (vision AI was off, and nothing said so). Fixed on 2026-12-26 and
   tried with a drawn face with a hat and the real `qwen3-vl:4b-instruct`. Not yet tried on photos in a real browser.
