@@ -32,6 +32,8 @@ public interface IDialogs
     void ShowText(string title, string text);
     void ShowSettings(SettingsViewModel settings);
     Task<bool> ConfirmAsync(string title, string question, string yes, bool focusYes = false);
+    Task<SetupAnswer> AskSetupAsync(string title, string question, string yes, bool canChooseFolder);
+    Task<string?> PickFolderAsync(string title);
     Task<string?> PickFileToOpenAsync(string title);
     Task<string?> PickFileToSaveAsync(string title, string suggestedName);
 }
@@ -48,7 +50,7 @@ public sealed partial class MainViewModel : ObservableObject
         Engine = engine;
         _store = store;
         _dialogs = dialogs;
-        Vision = new VisionSetup(engine, new VisionSetupHost(AskSetupAsync));
+        Vision = new VisionSetup(engine, new VisionSetupHost(AskSetupAsync, title => Dispatcher.UIThread.InvokeAsync(() => _dialogs.PickFolderAsync(title))));
         Vision.ProgressChanged += () => Dispatcher.UIThread.Post(UpdateStatus);
         Status = engine.StatusText;
         Position = engine.Capabilities.Works(Capability.PointerTracking) ? "Waiting for the pointer" : "Not available. See Help, Feature Status";
@@ -238,15 +240,15 @@ public sealed partial class MainViewModel : ObservableObject
     /// A setup question. Its button that goes on has the focus. A screen reader reads the question with that button;
     /// without one, CursorSight says it.
     /// </summary>
-    private async Task<bool> AskSetupAsync(string title, string question, string yes)
+    private async Task<SetupAnswer> AskSetupAsync(string title, string question, string yes, bool canChooseFolder)
     {
-        bool yesPressed = await Dispatcher.UIThread.InvokeAsync(() =>
+        SetupAnswer answer = await Dispatcher.UIThread.InvokeAsync(() =>
         {
             ShowRequested?.Invoke();
-            if (Engine.Platform.Accessibility?.IsScreenReaderRunning() != true) Engine.Say(question);
-            return _dialogs.ConfirmAsync(title, question, yes, focusYes: true);
+            if (Engine.Platform.Accessibility?.IsScreenReaderRunning() != true) Engine.Say($"{question} Press Enter for {yes.Replace("_", string.Empty, StringComparison.Ordinal)}, or Escape to cancel.");
+            return _dialogs.AskSetupAsync(title, question, yes, canChooseFolder);
         });
         Engine.StopSpeaking();
-        return yesPressed;
+        return answer;
     }
 }

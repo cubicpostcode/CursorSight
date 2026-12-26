@@ -39,6 +39,10 @@ again from a new process. After changing packages, run `dotnet restore --force-e
 
 `CursorSight --status` prints which features work on a computer and why others do not.
 
+Vision installation: `VisionSetup` (steps and the question), `IOllamaProgram` (one class for each system), `VerifiedDownload`. For a newer Ollama,
+change `OllamaPackage.Release`, and the sizes and SHA-256 sums in `WindowsOllama` and `LinuxOllama`. Then push a commit with `[real install]` in its
+message: CI installs everything for real on empty Windows and Linux machines. Never set `CURSORSIGHT_REAL_INSTALL` on a computer somebody uses.
+
 ## Rules
 
 - No paid services or credits without the owner's approval. Never force-push, merge into `main` or publish a release without it.
@@ -49,5 +53,8 @@ again from a new process. After changing packages, run `dotnet restore --force-e
 Decisions and their reasons are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Waiting for the owner
+
+- Store package of 2.0: to let it install Ollama itself, it needs the `unvirtualizedResources` capability, which Microsoft must approve.
+  Until then it opens the download page. The Store notes and privacy text must also mention the Ollama download.
 
 - Linux voice commands: Vosk (Apache-2.0) would need a model of about 40 MB. Bundle it, or let people add it?

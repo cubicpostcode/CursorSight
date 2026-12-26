@@ -57,7 +57,8 @@ public static class LinuxPlatform
             Capabilities = Report(wayland, x != null, desktop is { CanShowOverlay: true }, events, probe != null, speech != null, audio != null, portals),
             Pointer = desktop, Capture = desktop, Input = desktop, Overlay = desktop,
             Shortcuts = events, Motion = events is { HasRawMotion: true } ? events : null,
-            Accessibility = probe, Speech = speech, Audio = audio
+            Accessibility = probe, Speech = speech, Audio = audio,
+            Ollama = new LinuxOllama(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile, Environment.SpecialFolderOption.DoNotVerify))
         };
     }
 
@@ -88,6 +89,7 @@ public static class LinuxPlatform
             [Capability.FocusReading] = atSpi ? CapabilityStatus.Available : CapabilityStatus.Unavailable("The AT-SPI accessibility service is not running."),
             [Capability.SpeechOutput] = speech ? CapabilityStatus.Available : CapabilityStatus.Unavailable("Speech Dispatcher is not installed or not running."),
             [Capability.AudioCues] = audio ? CapabilityStatus.Available : CapabilityStatus.Unavailable("No PulseAudio or PipeWire sound server was found."),
+            [Capability.VisionInstall] = x11 ? CapabilityStatus.Available : CapabilityStatus.Unavailable("Vision AI needs to read the screen, which does not work here."),
             [Capability.VoiceCommands] = CapabilityStatus.Unavailable("Voice commands are not available on GNU/Linux yet.")
         });
     }

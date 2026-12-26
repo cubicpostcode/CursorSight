@@ -60,3 +60,30 @@ jobs:
             tests/linux/run-integration.sh "$PWD/tests/CursorSight.Tests/bin/Release/net11.0/CursorSight.Tests"
             tests/linux/run-integration.sh "$PWD/tests/linux/shell-check.sh" "$PWD/src/CursorSight.Desktop/bin/Release/net11.0"
           done
+
+  # Installs the real Ollama and vision model on an empty computer, several gigabytes. Only when a commit message asks for it.
+  real-install:
+    if: contains(github.event.head_commit.message, '[real install]')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, tfm: net11.0-windows }
+          - { os: ubuntu-24.04, tfm: net11.0 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet build tests/CursorSight.Tests -c Release -f ${{ matrix.tfm }}
+      - name: One OK, for real
+        env:
+          CURSORSIGHT_REAL_INSTALL: 'yes'
+        run: ./tests/CursorSight.Tests/bin/Release/${{ matrix.tfm }}/CursorSight.Tests -method '*Real_installation*' -showliveoutput

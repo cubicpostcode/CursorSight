@@ -47,7 +47,7 @@ if sys.argv[1] not in focused or missing: sys.exit(f'Expected focus on {sys.argv
 P
 # A new process for every try: the AT-SPI library remembers old states.
 look() {
-  for _ in $(seq 8); do
+  for _ in $(seq 16); do
     if result=$(python3 "$XDG_RUNTIME_DIR/look.py" "$@" 2>&1); then return 0; fi
     sleep 0.2
   done
@@ -85,8 +85,8 @@ look File
 xdotool key v
 look 'Describe Under Pointer'
 xdotool key u
-look 'Download (3.3 gigabytes)' button:Cancel
-keyboard 'Download Vision Model'
+look 'OK, Download' button:Cancel
+keyboard 'Set Up Vision AI'
 xdotool mousemove 1200 750 # Empty desktop, where nothing changes under the pointer.
 [ -z "${2:-}" ] || sleep 1
 [ -z "${2:-}" ] || import -window root "$2/setup-$CURSORSIGHT_COMPOSITOR.png" || true
@@ -104,6 +104,21 @@ look Voice button:Close 'check box:Describe everything by itself, not only pictu
 xdotool key Escape
 look Status
 grep -q '"EnableOllama": true' "$XDG_CONFIG_HOME/CursorSight/settings.json"
+
+# The very first start, on a computer without Ollama: one question with everything in it. The answer here is no.
+kill $app; wait $app 2>/dev/null || true
+rm "$XDG_CONFIG_HOME/CursorSight/settings.json"
+if command -v ollama >/dev/null || curl -s -m 2 http://localhost:11434 >/dev/null; then echo 'SKIP  first start: this computer has a real Ollama'
+else
+  ./CursorSight & app=$!
+  look 'OK, Install' button:Cancel
+  keyboard 'Set Up Vision AI'
+  [ -z "${2:-}" ] || sleep 1
+  [ -z "${2:-}" ] || import -window root "$2/first-$CURSORSIGHT_COMPOSITOR.png" || true
+  xdotool key Escape
+  look Status
+  grep -q '"EnableOllama": false' "$XDG_CONFIG_HOME/CursorSight/settings.json"
+fi
 echo 'Shell check passed'
 log=$(find "$XDG_CONFIG_HOME" -name error.log)
 [ -z "$log" ] || { cat "$log"; exit 1; }

@@ -49,6 +49,7 @@ public sealed class App : Application
         };
 
         SettingsStore store = Program.Store;
+        bool firstStart = !File.Exists(store.FilePath);
         var engine = new CursorSightEngine(PlatformFactory.Create(), store.Load(), s => store.Save(s), new OcrEngine());
         var window = new MainWindow();
         var model = new MainViewModel(engine, store, new DesktopDialogs(window));
@@ -63,7 +64,11 @@ public sealed class App : Application
         model.SettingsChanged += overlay.Apply;
 
         TrayIcon? tray = CreateTray(model, window);
-        window.Opened += (_, _) => overlay.Apply();
+        window.Opened += (_, _) =>
+        {
+            overlay.Apply();
+            if (firstStart) _ = model.Vision.WelcomeAsync();
+        };
         desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
         desktop.MainWindow = window;
         desktop.Exit += (_, _) =>

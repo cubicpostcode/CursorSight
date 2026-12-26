@@ -58,6 +58,15 @@ internal static unsafe partial class Win32
     [LibraryImport(User)] public static partial uint GetWindowThreadProcessId(nint hwnd, out uint pid);
     [LibraryImport(Kernel, SetLastError = true)] public static partial nint OpenProcess(uint access, int inherit, uint pid);
     [LibraryImport(Kernel)] public static partial nint GetCurrentProcess();
+    [LibraryImport(Kernel)] private static partial int GetCurrentPackageFullName(ref uint length, char* name);
+
+    /// <summary>True in an app installed from the Store or another MSIX package.</summary>
+    public static bool HasPackageIdentity()
+    {
+        const int NoPackage = 15700;
+        uint length = 0;
+        return GetCurrentPackageFullName(ref length, null) != NoPackage;
+    }
     [LibraryImport(Advapi, SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] public static partial bool OpenProcessToken(nint process, uint access, out nint token);
     [LibraryImport(Advapi)] [return: MarshalAs(UnmanagedType.Bool)] public static partial bool GetTokenInformation(nint token, int kind, out int value, int size, out int needed);
     [LibraryImport(Kernel)] [return: MarshalAs(UnmanagedType.Bool)] public static partial bool CloseHandle(nint h);

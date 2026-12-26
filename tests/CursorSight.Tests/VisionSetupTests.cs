@@ -34,6 +34,9 @@ internal sealed class FakeOllama : IDisposable
     public List<string> Models { get; } = [];
     public string Version = "0.40.0", Capabilities = "\"completion\",\"vision\"";
     public bool HoldDownload;
+    /// <summary>The installer. The first connection breaks off half way.</summary>
+    public readonly byte[] Program = Enumerable.Range(0, 300_000).Select(i => (byte)(i * 7 % 251)).ToArray();
+    private int _breaks = 1;
     public Task ChatGate = Task.CompletedTask;
     public volatile bool Loaded = true;
     public readonly TaskCompletionSource DownloadDropped = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -67,6 +70,17 @@ internal sealed class FakeOllama : IDisposable
             while (data.Count < head + 4 + int.Parse(length ?? "0", System.Globalization.CultureInfo.InvariantCulture)) await ReadMore();
             string path = header.Split(' ')[1], body = Encoding.UTF8.GetString(data.ToArray(), head + 4, data.Count - head - 4);
             Requests.Enqueue(path);
+            if (path == "/OllamaSetup")
+            {
+                string? range = header.Split("\r\n").FirstOrDefault(l => l.StartsWith("Range:", StringComparison.OrdinalIgnoreCase));
+                int from = range == null ? 0 : int.Parse(range.Split('=')[1].TrimEnd('-'), System.Globalization.CultureInfo.InvariantCulture);
+                if (from > 0) Requests.Enqueue("continued");
+                await Send($"HTTP/1.1 {(from > 0 ? 206 : 200)} OK\r\nContent-Length: {Program.Length - from}\r\nConnection: close\r\n\r\n");
+                await stream.WriteAsync(Program.AsMemory(from, Interlocked.Decrement(ref _breaks) == 0 ? Program.Length / 2 : Program.Length - from));
+                await stream.FlushAsync();
+                await Task.Delay(50);
+                return;
+            }
 
             await Send("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n");
             switch (path)
@@ -104,7 +118,7 @@ internal sealed class FakeOllama : IDisposable
     }
 }
 
-public sealed class VisionSetupTests : IDisposable, IVisionSetupHost
+public sealed class VisionSetupTests : IDisposable, IVisionSetupHost, IOllamaProgram
 {
     private static readonly MonitorInfo Screen = new(new PixelRect(0, 0, 1000, 1000), true);
     private readonly FakeSpeech _speech = new();
@@ -113,7 +127,11 @@ public sealed class VisionSetupTests : IDisposable, IVisionSetupHost
     private readonly VisionSetup _setup;
     private readonly List<string> _asked = [];
     private FakeOllama? _server;
-    private Func<string, bool> _answer = _ => true;
+    private Func<string, SetupAnswer> _answer = _ => SetupAnswer.Yes;
+    private readonly string _downloads = Path.Combine(Path.GetTempPath(), "cursorsight-test-" + Guid.NewGuid().ToString("N"));
+    private FakeOllama? _web;
+    private string? _installed, _pickedFolder, _installProblem;
+    private OllamaPlace? _place;
     private string? _program;
     private bool _pageOpened;
     private double _free = 100;
@@ -123,19 +141,44 @@ public sealed class VisionSetupTests : IDisposable, IVisionSetupHost
         _engine = new CursorSightEngine(new PlatformServices
         {
             Name = "Test",
-            Capabilities = new CapabilityReport(new Dictionary<Capability, CapabilityStatus> { [Capability.PointerTracking] = CapabilityStatus.Available }),
-            Pointer = new FakePointer(Screen), Capture = new FakeCapture(SKColors.Red), Speech = _speech
+            Capabilities = new CapabilityReport(new Dictionary<Capability, CapabilityStatus> { [Capability.PointerTracking] = CapabilityStatus.Available, [Capability.ScreenCapture] = CapabilityStatus.Available }),
+            Pointer = new FakePointer(Screen), Capture = new FakeCapture(SKColors.Red), Speech = _speech, Ollama = this
         }, _settings, _ => { }, new FakeOcr());
-        _setup = new VisionSetup(_engine, this) { StartInterval = TimeSpan.FromMilliseconds(20), FreeSpaceGb = () => _free };
+        _setup = new VisionSetup(_engine, this) { StartInterval = TimeSpan.FromMilliseconds(20), FreeSpaceGb = _ => _free };
         _settings.OllamaEndpoint = "http://127.0.0.1:9";
     }
 
-    public void Dispose() { _setup.Dispose(); _engine.Dispose(); _server?.Dispose(); }
+    public void Dispose() { _setup.Dispose(); _engine.Dispose(); _server?.Dispose(); _web?.Dispose(); if (Directory.Exists(_downloads)) Directory.Delete(_downloads, true); }
 
-    Task<bool> IVisionSetupHost.AskAsync(string title, string question, string yes) { lock (_asked) _asked.Add(title); return Task.FromResult(_answer(title)); }
-    string? IVisionSetupHost.FindOllama() => _program;
-    bool IVisionSetupHost.StartOllama(string program) { StartServer(); return true; }
+    Task<SetupAnswer> IVisionSetupHost.AskAsync(string title, string question, string yes, bool canChooseFolder)
+    {
+        lock (_asked) _asked.Add(question);
+        TestContext.Current.TestOutputHelper?.WriteLine("ASKED: " + question);
+        return Task.FromResult(_answer(question));
+    }
+    Task<string?> IVisionSetupHost.PickFolderAsync(string title) => Task.FromResult(_pickedFolder);
     void IVisionSetupHost.OpenDownloadPage() => _pageOpened = true;
+
+    OllamaPackage? IOllamaProgram.Package => _web == null ? null
+        : new(new Uri($"http://127.0.0.1:{_web.Port}/OllamaSetup"), _web.Program.Length, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(_web.Program)), 5);
+    bool IOllamaProgram.CanUpdate => true;
+    bool IOllamaProgram.CanChooseFolder => true;
+    string IOllamaProgram.InstallNote => string.Empty;
+    string? IOllamaProgram.Find() => _program;
+    bool IOllamaProgram.Start(string program) { StartServer(_onDisk); return true; }
+    OllamaPlace IOllamaProgram.Recommend(double neededGb) => new("/usual/program", "/usual/models", _downloads);
+    OllamaPlace IOllamaProgram.In(string folder) => new(folder + "/Ollama", folder + "/OllamaModels", _downloads);
+    Task<string?> IOllamaProgram.InstallAsync(string package, OllamaPlace place, CancellationToken ct)
+    {
+        Assert.Equal(_web!.Program, File.ReadAllBytes(package));
+        (_installed, _place) = (package, place);
+        if (_installProblem == null) _program = "ollama";
+        if (_server != null) _server.Version = "0.40.26";
+        else if (_installerStartsIt && _installProblem == null) StartServer();
+        return Task.FromResult(_installProblem);
+    }
+    private string[] _onDisk = [];
+    private bool _installerStartsIt = true;
 
     private FakeOllama StartServer(params string[] models)
     {
@@ -157,35 +200,114 @@ public sealed class VisionSetupTests : IDisposable, IVisionSetupHost
     }
 
     [Fact]
-    public async Task From_a_stopped_Ollama_to_the_first_description()
+    public async Task One_OK_goes_from_an_empty_computer_to_the_first_description()
+    {
+        VerifiedDownload.Pause = TimeSpan.FromMilliseconds(50);
+        _web = new FakeOllama();
+        _installerStartsIt = false;
+        await _setup.WelcomeAsync();
+        string question = Assert.Single(_asked);
+        foreach (string s in new[] { "Welcome", "/usual/program", "/usual/models", "3.3 gigabytes", AppSettingsModels.Recommended }) Assert.Contains(s, question, StringComparison.Ordinal);
+        foreach (string s in new[] { "Step 1 of 2: downloading Ollama", "Installing Ollama", "Step 2 of 2", "Download finished", "is ready", "A red square" }) Hear(s);
+        Assert.Contains("continued", _web.Requests);
+        Assert.False(File.Exists(_installed));
+        Assert.True(_settings.EnableOllama);
+        Assert.Contains(_settings.OllamaModel, _server!.Models);
+    }
+
+    [Fact]
+    public async Task Another_folder_is_used_for_both()
+    {
+        VerifiedDownload.Pause = TimeSpan.FromMilliseconds(50);
+        _web = new FakeOllama();
+        _pickedFolder = "/other";
+        _answer = q => q.Contains("/usual/", StringComparison.Ordinal) ? SetupAnswer.OtherFolder : SetupAnswer.Yes;
+        await _setup.RunAsync();
+        Assert.Equal(2, _asked.Count);
+        Assert.Contains("/other/OllamaModels", _asked[1], StringComparison.Ordinal);
+        Assert.Equal("/other/Ollama", _place!.Program);
+    }
+
+    [Fact]
+    public async Task A_failed_installation_says_why_and_changes_nothing()
+    {
+        VerifiedDownload.Pause = TimeSpan.FromMilliseconds(50);
+        _web = new FakeOllama();
+        _installProblem = "Error 5.";
+        await _setup.RunAsync();
+        Hear("could not be installed. Error 5.");
+        Assert.False(_settings.EnableOllama);
+        Assert.Null(_server);
+    }
+
+    [Fact]
+    public async Task A_changed_download_is_never_run()
+    {
+        using var web = new FakeOllama();
+        string file = Path.Combine(_downloads, "setup");
+        VerifiedDownload.Pause = TimeSpan.FromMilliseconds(50);
+        IOException ex = await Assert.ThrowsAsync<IOException>(() => VerifiedDownload.SaveAsync(new Uri($"http://127.0.0.1:{web.Port}/OllamaSetup"), file, web.Program.Length, new string('0', 64), new Progress<int>(), TestContext.Current.CancellationToken));
+        Assert.Contains("damaged", ex.Message, StringComparison.Ordinal);
+        Assert.Empty(Directory.GetFiles(_downloads));
+        await Assert.ThrowsAsync<ArgumentException>(() => VerifiedDownload.SaveAsync(new Uri("http://example.com/x"), file, 1, "", new Progress<int>(), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task An_old_Ollama_is_updated_with_the_same_OK()
+    {
+        VerifiedDownload.Pause = TimeSpan.FromMilliseconds(50);
+        _web = new FakeOllama();
+        StartServer().Version = "0.5.0";
+        await _setup.RunAsync();
+        Assert.Contains("0.5.0 is too old", Assert.Single(_asked), StringComparison.Ordinal);
+        Assert.NotNull(_installed);
+        Assert.True(_settings.EnableOllama);
+    }
+
+    [Fact]
+    public async Task From_a_stopped_Ollama_only_the_model_is_asked_for()
     {
         _program = "ollama";
         await _setup.RunAsync();
-        Assert.Equal(["Start Ollama", "Download Vision Model"], _asked);
-        foreach (string s in new[] { "Checking for Ollama", "Starting Ollama", "Downloading", "Download 25 percent", "Download 75 percent", "Download finished", "is ready", "A red square" }) Hear(s);
+        Assert.Contains("Still needed", Assert.Single(_asked), StringComparison.Ordinal);
+        foreach (string s in new[] { "what is already on this computer", "Starting Ollama", "Downloading", "Download 25 percent", "Download 75 percent", "Download finished", "is ready", "A red square" }) Hear(s);
         Assert.True(_settings.EnableOllama);
-        Assert.Contains(_settings.OllamaModel, _server!.Models);
         Assert.False(_setup.IsRunning);
         Assert.Empty(_setup.Progress);
     }
 
     [Fact]
-    public async Task Without_Ollama_only_the_download_page_is_offered()
+    public async Task The_first_start_asks_once_even_when_everything_is_there()
+    {
+        (_program, _onDisk) = ("ollama", [AppSettingsModels.Recommended]);
+        await _setup.WelcomeAsync();
+        Assert.Single(_asked);
+        Assert.True(_settings.EnableOllama);
+        Assert.DoesNotContain("/api/pull", _server!.Requests);
+        await _setup.WelcomeAsync(); // Already on.
+        Assert.Single(_asked);
+    }
+
+    [Fact]
+    public async Task Where_it_cannot_be_installed_the_download_page_is_offered()
     {
         await _setup.RunAsync();
         Assert.True(_pageOpened);
-        Assert.Equal(["Get Ollama"], _asked);
+        Assert.Contains("download page", Assert.Single(_asked), StringComparison.Ordinal);
         Assert.False(_settings.EnableOllama);
     }
 
     [Theory]
-    [InlineData("Start Ollama"), InlineData("Download Vision Model")]
-    public async Task A_no_starts_nothing_and_changes_nothing(string no)
+    [InlineData(true), InlineData(false)]
+    public async Task A_no_installs_nothing_and_changes_nothing(bool ollamaIsThere)
     {
-        _program = "ollama";
-        _answer = title => title != no;
+        _web = new FakeOllama();
+        if (ollamaIsThere) StartServer();
+        _answer = _ => SetupAnswer.No;
         string before = _settings.OllamaModel;
         await _setup.RunAsync();
+        Assert.Single(_asked);
+        Assert.Empty(_web.Requests);
         Assert.True(_server == null || !_server.Requests.Contains("/api/pull"));
         Assert.Equal((false, before), (_settings.EnableOllama, _settings.OllamaModel));
     }
@@ -255,10 +377,10 @@ public sealed class VisionSetupTests : IDisposable, IVisionSetupHost
         using var engine = new CursorSightEngine(new PlatformServices
         {
             Name = "Test",
-            Capabilities = new CapabilityReport(new Dictionary<Capability, CapabilityStatus> { [Capability.PointerTracking] = CapabilityStatus.Available }),
+            Capabilities = new CapabilityReport(new Dictionary<Capability, CapabilityStatus> { [Capability.PointerTracking] = CapabilityStatus.Available, [Capability.ScreenCapture] = CapabilityStatus.Available }),
             Pointer = new FakePointer(Screen) { Position = new PixelPoint(500, 500) }, Capture = new DrawnCapture(), Speech = speech
         }, settings, _ => { }, new FakeOcr());
-        _answer = _ => false;
+        _answer = _ => SetupAnswer.No;
         using var setup = new VisionSetup(engine, this);
         var clock = System.Diagnostics.Stopwatch.StartNew();
         ITestOutputHelper? output = TestContext.Current.TestOutputHelper;

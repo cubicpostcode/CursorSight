@@ -30,6 +30,9 @@ public static class WindowsPlatform
         if (speech == null) report[Capability.SpeechOutput] = CapabilityStatus.Unavailable("No Windows voice or audio output was found.");
         if (!voice) report[Capability.VoiceCommands] = CapabilityStatus.Unavailable("No Windows speech recognizer is installed.");
 
+        var ollama = new WindowsOllama();
+        if (ollama.Package == null) report[Capability.VisionInstall] = CapabilityStatus.Limited("The Store version cannot install Ollama itself. It opens the download page, and does the rest after that.");
+
         return new PlatformServices
         {
             Name = "Windows",
@@ -37,7 +40,7 @@ public static class WindowsPlatform
             Pointer = desktop, Capture = desktop, Input = desktop, Overlay = desktop,
             Accessibility = new UiAutomationProbe(desktop),
             Speech = speech, Voice = voice ? new SapiVoiceRecognizer(speech) : null,
-            Audio = new WindowsAudioPlayer(), Shortcuts = messages, Motion = messages
+            Ollama = ollama, Audio = new WindowsAudioPlayer(), Shortcuts = messages, Motion = messages
         };
     }
 }

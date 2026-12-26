@@ -20,6 +20,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using CursorSight.Core.Vision;
 using CursorSight.Desktop.ViewModels;
 
 namespace CursorSight.Desktop.Views;
@@ -57,6 +58,30 @@ internal sealed class DesktopDialogs(Window owner) : IDialogs
         window.Opened += (_, _) => (focusYes ? ok : no).Focus(NavigationMethod.Tab); // Tab: with the visible outline.
         return window.ShowDialog<bool>(owner);
     }
+
+    public async Task<SetupAnswer> AskSetupAsync(string title, string question, string yes, bool canChooseFolder)
+    {
+        var text = new ScrollViewer { Content = new TextBlock { Text = question, TextWrapping = TextWrapping.Wrap, FontSize = 18 } };
+        Window window = Build(title, text, 680, question.Length > 300 ? 480 : 280, out StackPanel buttons);
+        var ok = NamedButton(yes);
+        AutomationProperties.SetHelpText(ok, question);
+        ok.Click += (_, _) => window.Close(SetupAnswer.Yes);
+        buttons.Children.Add(ok);
+        if (canChooseFolder)
+        {
+            var other = NamedButton("Choose Another _Folder...");
+            other.Click += (_, _) => window.Close(SetupAnswer.OtherFolder);
+            buttons.Children.Add(other);
+        }
+        var no = NamedButton("_Cancel", isCancel: true);
+        no.Click += (_, _) => window.Close(SetupAnswer.No);
+        buttons.Children.Add(no);
+        window.Opened += (_, _) => ok.Focus(NavigationMethod.Tab);
+        return await window.ShowDialog<SetupAnswer?>(owner) ?? SetupAnswer.No;
+    }
+
+    public async Task<string?> PickFolderAsync(string title) =>
+        (await owner.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title })).FirstOrDefault()?.TryGetLocalPath();
 
     /// <summary>Without its own name, a screen reader would also read the underscore before the access key.</summary>
     private static Button NamedButton(string text, bool isCancel = false)

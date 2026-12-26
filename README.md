@@ -21,7 +21,8 @@ control the computer by voice. It is free software under the GNU General Public 
 
 No telemetry, advertising or account. Everything stays on your computer. Screen pictures stay in memory and are never saved.
 Password fields are never read. The microphone is off until you turn it on. The only connection is to
-[Ollama](https://ollama.com) on the same computer, after you turn on vision AI. CursorSight never downloads programs or models itself.
+[Ollama](https://ollama.com) on the same computer, after you turn on vision AI. If you accept the recommended installation,
+CursorSight downloads Ollama's official installer from its GitHub page, checks that it is unchanged, and Ollama downloads the model.
 
 ## Build
 

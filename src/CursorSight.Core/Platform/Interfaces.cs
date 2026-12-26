@@ -163,6 +163,45 @@ public interface IOverlayHost
     void Place(nint window, PixelRect bounds);
 }
 
+/// <summary>One official Ollama download, of exactly the version CursorSight was tested with.</summary>
+/// <param name="InstalledGb">Space it takes once installed.</param>
+public sealed record OllamaPackage(Uri Address, long Bytes, string Sha256, double InstalledGb)
+{
+    /// <summary>To move to a newer version, change this and the sizes and SHA-256 sums from its sha256sum.txt.</summary>
+    public const string Release = "https://github.com/ollama/ollama/releases/download/v0.40.26/";
+
+    public string FileName => Path.GetFileName(Address.LocalPath);
+    public double Gb => Bytes / 1e9;
+}
+
+/// <summary>The folders for the Ollama program, its models, and the download on its way there.</summary>
+public sealed record OllamaPlace(string Program, string Models, string Download);
+
+/// <summary>Finds, starts and installs Ollama, which runs vision AI. Only used after the user chose vision AI.</summary>
+public interface IOllamaProgram
+{
+    /// <summary>What to install here, or null when CursorSight cannot install Ollama on this system.</summary>
+    OllamaPackage? Package { get; }
+
+    /// <summary>True if installing also replaces an older Ollama.</summary>
+    bool CanUpdate { get; }
+    bool CanChooseFolder { get; }
+
+    /// <summary>What the user should know while it installs, or empty.</summary>
+    string InstallNote { get; }
+
+    /// <summary>The installed program, or null.</summary>
+    string? Find();
+    bool Start(string program);
+
+    /// <summary>The usual folders or, if their drive is too full, the drive with the most space.</summary>
+    OllamaPlace Recommend(double neededGb);
+    OllamaPlace In(string folder);
+
+    /// <summary>Installs the checked download. Returns null, or what went wrong.</summary>
+    Task<string?> InstallAsync(string package, OllamaPlace place, CancellationToken ct);
+}
+
 /// <summary>Everything one operating system provides. Null members are features it does not have.</summary>
 public sealed class PlatformServices : IDisposable
 {
@@ -178,6 +217,7 @@ public sealed class PlatformServices : IDisposable
     public IGlobalShortcuts? Shortcuts { get; init; }
     public IPointerMotion? Motion { get; init; }
     public IOverlayHost? Overlay { get; init; }
+    public IOllamaProgram? Ollama { get; init; }
 
     public void Dispose()
     {

@@ -29,7 +29,8 @@ public enum Capability
     SpeechOutput,
     VoiceCommands,
     AudioCues,
-    EdgeWrap
+    EdgeWrap,
+    VisionInstall
 }
 
 public enum SupportLevel
@@ -77,6 +78,7 @@ public sealed class CapabilityReport(IReadOnlyDictionary<Capability, CapabilityS
         Capability.SpeechOutput => "Speech",
         Capability.VoiceCommands => "Voice commands",
         Capability.AudioCues => "Sounds",
+        Capability.VisionInstall => "Installing vision AI for you",
         _ => "Edge wrap"
     };
 }

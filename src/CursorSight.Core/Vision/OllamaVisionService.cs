@@ -740,11 +740,11 @@ public sealed class OllamaVisionService
     }
 
     /// <summary>Free space in gigabytes on the drive that holds Ollama's models, or -1 if unknown.</summary>
-    public static double FreeSpaceGb()
+    public static double FreeSpaceGb(string folder)
     {
         try
         {
-            string? place = Path.GetFullPath(ModelsFolder());
+            string? place = Path.GetFullPath(folder);
             if (OperatingSystem.IsWindows()) place = Path.GetPathRoot(place);
             else
             {

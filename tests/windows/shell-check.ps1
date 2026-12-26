@@ -39,6 +39,7 @@ function Press([byte]$key) {
     if ([N]::GetForegroundWindow() -ne $main) { return $false }   # Never type into another app.
     [N]::keybd_event($key, 0, 0, 0); [N]::keybd_event($key, 0, 2, 0); Start-Sleep -Milliseconds 350; $true
 }
+$hadSettings = Test-Path (Join-Path $Settings 'settings.json')
 $was = New-Object N+P; [void][N]::GetCursorPos([ref]$was)
 $p = Start-Process $App -ArgumentList '--settings', "`"$Settings`"" -PassThru
 try {
@@ -54,6 +55,16 @@ try {
         if ((Focused) -ne 'Status') { [N]::keybd_event(0x1B, 0, 0, 0); [N]::keybd_event(0x1B, 0, 2, 0) }
         '      brought to the front by the test'
     }
+    # A new settings folder makes this a first start, which offers vision AI in one question. The answer here is no.
+    $setup = [IntPtr]::Zero
+    if (Until { $w = [N]::Windows($p.Id) | Where-Object Value -eq 'Set Up Vision AI' | Select-Object -First 1; if ($w) { $script:setup = $w.Key; $true } } 25) {
+        $dialog = [Windows.Automation.AutomationElement]::FromHandle($script:setup)
+        $names = $dialog.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name }
+        Check 'the first start offers vision AI' ([bool]($names -match '^OK') -and $names -contains 'Cancel') ($names -join ' | ')
+        $cancel = $dialog.FindFirst('Descendants', (New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, 'Cancel')))
+        $cancel.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        Start-Sleep -Milliseconds 800
+    } elseif (-not $hadSettings) { Check 'the first start offers vision AI' $false }
     $front = [N]::GetForegroundWindow() -eq $main
     if ($front -or -not $env:CI) { Check 'window is in front' $front }
     else { 'SKIP  focus and keyboard: this test machine keeps another window in front' }

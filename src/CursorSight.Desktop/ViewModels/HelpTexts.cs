@@ -34,7 +34,7 @@ internal static class HelpTexts
 
         To use your voice, choose Voice, Microphone, Push to Talk. Then press {talkKey}, wait for the sound, and say "what can I say".
 
-        For descriptions of pictures and icons, choose Vision, Set Up Vision AI. It guides you through every step. After that, rest the pointer on a picture to hear what it shows.
+        For descriptions of pictures and icons, choose Vision, Set Up Vision AI. CursorSight recommends what to install and where, and does the rest after one OK. After that, rest the pointer on a picture to hear what it shows.
 
         If something does not work, Help, Feature Status says what this computer supports and why.
         """;

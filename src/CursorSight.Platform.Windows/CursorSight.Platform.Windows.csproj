@@ -8,4 +8,7 @@
     <ProjectReference Include="..\CursorSight.Core\CursorSight.Core.csproj" />
     <PackageReference Include="System.Speech" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CursorSight.Tests" />
+  </ItemGroup>
 </Project>

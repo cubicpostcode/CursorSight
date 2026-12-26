@@ -18,40 +18,12 @@ using CursorSight.Core.Vision;
 
 namespace CursorSight.Desktop;
 
-/// <summary>Finds and starts Ollama on each system. Only ever called after the user said yes.</summary>
-internal sealed class VisionSetupHost(Func<string, string, string, Task<bool>> ask) : IVisionSetupHost
+/// <summary>The questions and the web page of the guided vision setup.</summary>
+internal sealed class VisionSetupHost(Func<string, string, string, bool, Task<SetupAnswer>> ask, Func<string, Task<string?>> pickFolder) : IVisionSetupHost
 {
-    public Task<bool> AskAsync(string title, string question, string yes) => ask(title, question, yes);
+    public Task<SetupAnswer> AskAsync(string title, string question, string yes, bool canChooseFolder) => ask(title, question, yes, canChooseFolder);
 
-    public string? FindOllama() => Candidates().FirstOrDefault(p => File.Exists(p) || Directory.Exists(p));
-
-    private static IEnumerable<string> Candidates()
-    {
-        if (OperatingSystem.IsWindows())
-        {
-            string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Ollama");
-            return [Path.Combine(folder, "ollama app.exe"), Path.Combine(folder, "ollama.exe")];
-        }
-        if (OperatingSystem.IsMacOS()) return ["/Applications/Ollama.app"];
-        // Full paths from PATH only: an entry such as "." must not run a program from the current folder.
-        return (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(':').Where(Path.IsPathRooted).Append("/usr/local/bin").Select(d => Path.Combine(d, "ollama"));
-    }
-
-    public bool StartOllama(string program)
-    {
-        try
-        {
-            ProcessStartInfo start = OperatingSystem.IsMacOS() ? new("open", ["-a", program])
-                : Path.GetFileNameWithoutExtension(program) == "ollama" ? new(program, ["serve"]) { CreateNoWindow = true }
-                : new(program) { UseShellExecute = true };
-            using Process? p = Process.Start(start);
-            return true;
-        }
-        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
-        {
-            return false;
-        }
-    }
+    public Task<string?> PickFolderAsync(string title) => pickFolder(title);
 
     public void OpenDownloadPage()
     {
