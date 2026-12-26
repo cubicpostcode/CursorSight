@@ -182,6 +182,10 @@ internal sealed class AtSpiBus : IDisposable
         }, null);
     }
 
+    /// <summary>True if the object has text. Asking others for text makes some toolkits log errors.</summary>
+    public async Task<bool> HasTextAsync(NodeRef n) => (await _bus.CallMethodAsync(Call(_bus, n.Bus, n.Path, Accessible, "GetInterfaces"),
+        static (Message m, object? _) => m.GetBodyReader().ReadArrayOfString(), null).ConfigureAwait(false)).Contains(TextInterface);
+
     /// <summary>Up to <paramref name="max"/> characters of an object's text. Never call this for a password field.</summary>
     public async Task<string> TextAsync(NodeRef n, int max)
     {

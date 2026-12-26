@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Runs the GNU/Linux integration tests in a private virtual X11 desktop, with its own D-Bus session, accessibility bus,
+# speech service and sound server. Nothing touches the user's real session.
+#   usage: run-integration.sh <command that runs the tests> [arguments...]
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+work=$(mktemp -d)
+export XDG_RUNTIME_DIR="$work/run" XDG_CONFIG_HOME="$work/config" HOME="$work/home"
+export XDG_SESSION_TYPE=x11 GDK_BACKEND=x11 NO_AT_BRIDGE=0 LIBGL_ALWAYS_SOFTWARE=1
+unset WAYLAND_DISPLAY PULSE_SERVER
+mkdir -p "$XDG_RUNTIME_DIR" "$XDG_CONFIG_HOME" "$HOME"; chmod 700 "$XDG_RUNTIME_DIR"
+export CURSORSIGHT_SAMPLE_LOG="$work/sample.log" CURSORSIGHT_INTEGRATION=1
+: > "$CURSORSIGHT_SAMPLE_LOG"
+
+cat > "$work/session.sh" <<'S'
+set -eu
+openbox >/dev/null 2>&1 &
+pulseaudio --daemonize=no --exit-idle-time=-1 -n -L "module-null-sink" -L "module-native-protocol-unix" >/dev/null 2>&1 &
+speech-dispatcher --spawn >/dev/null 2>&1 || true
+python3 "$HERE/sample_window.py" "$CURSORSIGHT_SAMPLE_LOG" &
+for _ in $(seq 50); do xdotool search --name "CursorSight sample" >/dev/null 2>&1 && break; sleep 0.2; done
+sleep 1
+status=0
+"$@" || status=$?
+kill $(jobs -p) 2>/dev/null || true
+pkill -f "$XDG_RUNTIME_DIR/speech-dispatcher" 2>/dev/null || true
+exit $status
+S
+export HERE="$here"
+status=0
+xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- bash "$work/session.sh" "$@" || status=$?
+rm -rf "$work" 2>/dev/null || true
+exit $status

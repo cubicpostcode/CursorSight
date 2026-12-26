@@ -193,7 +193,8 @@ internal sealed class AtSpiProbe(AtSpiBus bus, X11Connection? x) : IAccessibilit
             : Has(states, StateExpandable) ? "collapsed"
             : string.Empty;
         bool container = Containers.Contains(role);
-        string value = container ? string.Empty : await Try(bus.TextAsync(n, 200), string.Empty).ConfigureAwait(false);
+        string value = !container && await Try(bus.HasTextAsync(n), false).ConfigureAwait(false)
+            ? await Try(bus.TextAsync(n, 200), string.Empty).ConfigureAwait(false) : string.Empty;
         return new AccessibleElement(name, roleName, value, state, IsContainer: container, IsPlainText: PlainText.Contains(role));
     }
 
