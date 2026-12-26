@@ -5,7 +5,7 @@ Enough to resume without earlier conversations. Results and gaps are in [PROJECT
 ## Resume here
 
 1. The owner tries 2.0 on Windows with a screen reader. So far only `tests/windows/shell-check.ps1` has used the window.
-2. Bring back the guided Ollama setup (reference: `legacy/CursorSight.Wpf/Views/MainWindow.xaml.cs`). Test it with a fake server.
+2. With the owner's OK, try the guided setup with their real Ollama. Until then only `tests/linux/fake_ollama.py` and `VisionSetupTests` have run it.
 3. Compare 2.0 with 1.0 feature by feature, and add tests for the Windows layer.
 4. Packages, then the rest of [ROADMAP.md](ROADMAP.md).
 
@@ -33,7 +33,7 @@ on standard runners, which are free for public repositories.
 `tests/windows/shell-check.ps1` opens the real window, speaks and moves the pointer. Leave the mouse alone while it runs, and ask the owner
 before running it on their PC. `--settings <folder>` keeps it away from their own settings.
 
-Traps: `xdotool key F10` sends Alt+F10 under Xvfb, so use key code 76. The AT-SPI client library remembers old states, so look
+Traps: a dialog can look focused while the window manager keeps the keyboard elsewhere (`keyboard` in shell-check.sh tests it). `xdotool key F10` sends Alt+F10 under Xvfb, so use key code 76. The AT-SPI client library remembers old states, so look
 again from a new process. After changing packages, run `dotnet restore --force-evaluate` and commit the lock files.
 
 `CursorSight --status` prints which features work on a computer and why others do not.

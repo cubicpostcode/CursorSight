@@ -671,6 +671,9 @@ public sealed class OllamaVisionService
     {
         string? custom = Environment.GetEnvironmentVariable("OLLAMA_MODELS");
         if (!string.IsNullOrWhiteSpace(custom)) return custom.Trim();
+        // The official Linux installer runs Ollama as a service with its own home folder.
+        const string Service = "/usr/share/ollama/.ollama/models";
+        if (OperatingSystem.IsLinux() && Directory.Exists(Service)) return Service;
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".ollama", "models");
     }
 
@@ -679,9 +682,15 @@ public sealed class OllamaVisionService
     {
         try
         {
-            string? root = Path.GetPathRoot(Path.GetFullPath(ModelsFolder()));
-            if (string.IsNullOrEmpty(root)) return -1;
-            return new DriveInfo(root).AvailableFreeSpace / 1024.0 / 1024.0 / 1024.0;
+            string? place = Path.GetFullPath(ModelsFolder());
+            if (OperatingSystem.IsWindows()) place = Path.GetPathRoot(place);
+            else
+            {
+                // Any folder can be its own drive, so ask about the nearest one that exists.
+                while (place != null && !Directory.Exists(place)) place = Path.GetDirectoryName(place);
+            }
+            if (string.IsNullOrEmpty(place)) return -1;
+            return new DriveInfo(place).AvailableFreeSpace / 1024.0 / 1024.0 / 1024.0;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {

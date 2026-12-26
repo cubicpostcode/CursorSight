@@ -30,6 +30,7 @@ namespace CursorSight.Desktop.Views;
 internal sealed class OverlayController
 {
     private readonly CursorSightEngine _engine;
+    private readonly DispatcherTimer? _watch;
     private OverlayWindow? _window;
     private CursorSnapshot? _latest;
     private int _pending;
@@ -37,7 +38,15 @@ internal sealed class OverlayController
     public OverlayController(CursorSightEngine engine)
     {
         _engine = engine;
-        if (engine.Platform.Overlay != null) engine.PositionChanged += OnPosition;
+        if (engine.Platform.Overlay is not { } host) return;
+        engine.PositionChanged += OnPosition;
+        // A compositor can start after CursorSight, for example at login, or stop. Then the rulers must follow.
+        _watch = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) =>
+        {
+            AppSettings s = _engine.Settings;
+            if ((s.ShowRulers || s.ShowCrosshair) && (_window?.IsVisible ?? false) != host.CanShowOverlay) Apply();
+        });
+        _watch.Start();
     }
 
     private void OnPosition(CursorSnapshot snap)

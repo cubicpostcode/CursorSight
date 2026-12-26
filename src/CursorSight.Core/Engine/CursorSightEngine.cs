@@ -24,7 +24,7 @@ using SkiaSharp;
 namespace CursorSight.Core.Engine;
 
 /// <summary>Things only a user interface can do. The engine asks for them by raising <see cref="CursorSightEngine.UiRequested"/>.</summary>
-public enum UiRequest { OpenMenu, Exit, SetUpVision, StatusChanged }
+public enum UiRequest { OpenMenu, Exit, SetUpVision, OfferVision, StatusChanged }
 
 /// <summary>
 /// CursorSight without a user interface: follows the pointer, inspects what is under it, speaks, and carries out voice
@@ -396,7 +396,9 @@ public sealed partial class CursorSightEngine : IDisposable
             }
             catch (OllamaUnavailableException ex)
             {
-                if (asked && !ct.IsCancellationRequested) Say(VisionProblem(ex));
+                if (!asked || ct.IsCancellationRequested) return;
+                if (IsSetupProblem(ex)) OfferVision(VisionProblem(ex));
+                else Say(VisionProblem(ex));
             }
             catch (Exception ex)
             {
@@ -411,8 +413,23 @@ public sealed partial class CursorSightEngine : IDisposable
         });
     }
 
-    private string VisionProblem(OllamaUnavailableException ex) =>
-        ex.InnerException is HttpRequestException ? "Local vision AI is not running. Start Ollama, then try again."
+    /// <summary>Why vision AI could not answer, set before <see cref="UiRequest.OfferVision"/> is raised.</summary>
+    public string VisionReason { get; private set; } = string.Empty;
+
+    /// <summary>Lets the app offer the guided setup. The app speaks the reason together with the question.</summary>
+    private void OfferVision(string reason)
+    {
+        VisionReason = reason;
+        if (UiRequested is { } ui) ui(UiRequest.OfferVision);
+        else Say(reason);
+    }
+
+    /// <summary>True when the setup can fix it: Ollama does not run, or the model is missing.</summary>
+    private static bool IsSetupProblem(OllamaUnavailableException ex) =>
+        ex.InnerException is HttpRequestException || ex.Message.Contains("not found", StringComparison.OrdinalIgnoreCase) || ex.Message.Contains("not installed", StringComparison.OrdinalIgnoreCase);
+
+    internal string VisionProblem(OllamaUnavailableException ex) =>
+        ex.InnerException is HttpRequestException ? "Ollama, which runs vision AI, is not running."
         : ex.Message.Contains("not found", StringComparison.OrdinalIgnoreCase) || ex.Message.Contains("not installed", StringComparison.OrdinalIgnoreCase)
             ? $"The vision model {_settings.OllamaModel} is not downloaded yet."
             : Phrases.EnsureSentence(ex.Message);
@@ -454,6 +471,9 @@ public sealed partial class CursorSightEngine : IDisposable
         _platform.Speech?.Speak(new Utterance(message));
         ResultChanged?.Invoke(message);
     }
+
+    /// <summary>The soft sound for work that takes a while.</summary>
+    internal void PlayWorking() => Cue(CueKind.Working);
 
     private void Cue(CueKind kind, int minimum = 25)
     {

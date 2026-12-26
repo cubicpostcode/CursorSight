@@ -20,7 +20,7 @@ namespace CursorSight.Platform.Linux.AtSpi;
 /// <summary>An accessible object: the app's bus name and the object's path.</summary>
 internal readonly record struct NodeRef(string Bus, string Path)
 {
-    public bool IsNull => Bus.Length == 0 || Path.EndsWith("/null", StringComparison.Ordinal);
+    public bool IsNull => Bus is null || Path is null || Bus.Length == 0 || Path.EndsWith("/null", StringComparison.Ordinal);
 }
 
 /// <summary>Typed calls to the AT-SPI accessibility bus, the interface Orca uses.</summary>

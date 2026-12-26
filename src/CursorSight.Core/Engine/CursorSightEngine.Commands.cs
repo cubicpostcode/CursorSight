@@ -60,13 +60,14 @@ public sealed partial class CursorSightEngine
         else Say(PointerUnavailable);
     }
 
-    public void DescribeHere()
+    /// <param name="interrupt">False lets what is being said finish first.</param>
+    public void DescribeHere(bool interrupt = true)
     {
-        if (!_settings.EnableOllama) Say("Vision AI is off. Turn it on in the Vision menu.");
+        if (!_settings.EnableOllama) OfferVision("Vision AI is not set up or is switched off.");
         else if (Snapshot(out _) is not CursorSnapshot snap) Say(PointerUnavailable);
         else
         {
-            StopSpeaking();
+            if (interrupt) StopSpeaking();
             Describe(snap, Trigger.Describe);
         }
     }

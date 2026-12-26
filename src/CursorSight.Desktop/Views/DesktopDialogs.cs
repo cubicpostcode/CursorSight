@@ -15,9 +15,11 @@
 
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using CursorSight.Desktop.ViewModels;
 
 namespace CursorSight.Desktop.Views;
@@ -32,7 +34,7 @@ internal sealed class DesktopDialogs(Window owner) : IDialogs
         var box = new TextBox { Text = text, IsReadOnly = true, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, FontSize = 18 };
         AutomationProperties.SetName(box, title);
         Window window = Build(title, box, 680, 520, out StackPanel buttons);
-        var close = new Button { Content = "_Close", IsCancel = true };
+        var close = NamedButton("_Close", isCancel: true);
         close.Click += (_, _) => window.Close();
         buttons.Children.Add(close);
         window.Opened += (_, _) => box.Focus();
@@ -41,20 +43,34 @@ internal sealed class DesktopDialogs(Window owner) : IDialogs
 
     public void ShowSettings(SettingsViewModel settings) => _ = new SettingsWindow { DataContext = settings }.ShowDialog(owner);
 
-    public Task<bool> ConfirmAsync(string title, string question, string yes)
+    public Task<bool> ConfirmAsync(string title, string question, string yes, bool focusYes = false)
     {
         var text = new TextBlock { Text = question, TextWrapping = TextWrapping.Wrap, FontSize = 18 };
-        Window window = Build(title, text, 460, 200, out StackPanel buttons);
-        // The harmless answer has the focus.
-        var no = new Button { Content = "Cancel", IsCancel = true };
-        var ok = new Button { Content = yes };
-        AutomationProperties.SetHelpText(no, question);
+        Window window = Build(title, text, 560, 280, out StackPanel buttons);
+        // The harmless answer has the focus, unless the question is a step the user is already taking. Escape always cancels.
+        var no = NamedButton("_Cancel", isCancel: true);
+        var ok = NamedButton(yes);
+        AutomationProperties.SetHelpText(focusYes ? ok : no, question);
         no.Click += (_, _) => window.Close(false);
         ok.Click += (_, _) => window.Close(true);
         buttons.Children.AddRange([ok, no]);
-        window.Opened += (_, _) => no.Focus();
+        window.Opened += (_, _) => (focusYes ? ok : no).Focus(NavigationMethod.Tab); // Tab: with the visible outline.
         return window.ShowDialog<bool>(owner);
     }
+
+    /// <summary>Without its own name, a screen reader would also read the underscore before the access key.</summary>
+    private static Button NamedButton(string text, bool isCancel = false)
+    {
+        var button = new Button { Content = text, IsCancel = isCancel };
+        AutomationProperties.SetName(button, text.Replace("_", string.Empty, StringComparison.Ordinal));
+        return button;
+    }
+
+    /// <summary>
+    /// Some Linux window managers leave the keyboard with the window behind. The dialog would look and sound focused, but
+    /// the first key press would be lost.
+    /// </summary>
+    internal static void TakeKeyboard(Window window) => window.Opened += (_, _) => Dispatcher.UIThread.Post(window.Activate, DispatcherPriority.Background);
 
     private static Window Build(string title, Control content, double width, double height, out StackPanel buttons)
     {
@@ -63,7 +79,9 @@ internal sealed class DesktopDialogs(Window owner) : IDialogs
         DockPanel.SetDock(buttons, Dock.Bottom);
         panel.Children.Add(buttons);
         panel.Children.Add(content);
-        return new Window { Title = title, Content = panel, Width = width, Height = height, Background = Brushes.Black, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        var window = new Window { Title = title, Content = panel, Width = width, Height = height, Background = Brushes.Black, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        TakeKeyboard(window);
+        return window;
     }
 
     public async Task<string?> PickFileToOpenAsync(string title) =>

@@ -31,7 +31,7 @@ public interface IDialogs
 {
     void ShowText(string title, string text);
     void ShowSettings(SettingsViewModel settings);
-    Task<bool> ConfirmAsync(string title, string question, string yes);
+    Task<bool> ConfirmAsync(string title, string question, string yes, bool focusYes = false);
     Task<string?> PickFileToOpenAsync(string title);
     Task<string?> PickFileToSaveAsync(string title, string suggestedName);
 }
@@ -48,6 +48,8 @@ public sealed partial class MainViewModel : ObservableObject
         Engine = engine;
         _store = store;
         _dialogs = dialogs;
+        Vision = new VisionSetup(engine, new VisionSetupHost(AskSetupAsync));
+        Vision.ProgressChanged += () => Dispatcher.UIThread.Post(UpdateStatus);
         Status = engine.StatusText;
         Position = engine.Capabilities.Works(Capability.PointerTracking) ? "Waiting for the pointer" : "Not available. See Help, Feature Status";
         engine.PositionChanged += OnPosition;
@@ -57,6 +59,7 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     public CursorSightEngine Engine { get; }
+    public VisionSetup Vision { get; }
     public IReadOnlyList<MenuNode> Menu { get; }
     private AppSettings S => Engine.Settings;
 
@@ -99,14 +102,17 @@ public sealed partial class MainViewModel : ObservableObject
                 Engine.Say("Menu bar. File menu. Use the arrow keys to explore.");
                 break;
             case UiRequest.Exit: ExitRequested?.Invoke(); break;
-            case UiRequest.SetUpVision: _ = CheckVisionAsync(); break;
+            case UiRequest.SetUpVision: _ = Vision.RunAsync(); break;
+            case UiRequest.OfferVision: _ = Vision.OfferAsync(Engine.VisionReason); break;
             case UiRequest.StatusChanged: Refresh(); break;
         }
     }
 
+    private void UpdateStatus() => Status = Vision.Progress.Length > 0 ? $"{Engine.StatusText}. {Vision.Progress}" : Engine.StatusText;
+
     private void Refresh()
     {
-        Status = Engine.StatusText;
+        UpdateStatus();
         foreach (MenuNode node in Menu) node.Refresh();
         OnPropertyChanged(nameof(ResultLiveSetting));
         SettingsChanged?.Invoke();
@@ -131,6 +137,7 @@ public sealed partial class MainViewModel : ObservableObject
     private MenuNode Choice<T>(string header, Func<AppSettings, T> get, Action<AppSettings, T> set, params (string, T)[] options) =>
         MenuNode.Choice(header, () => get(S), v => Set(() => set(S, v)), options);
 
+    /// <remarks>An item must not use the letter of its own menu: that key press would open the menu and choose the item at once.</remarks>
     private IReadOnlyList<MenuNode> BuildMenu() =>
     [
         MenuNode.Menu("_File",
@@ -140,7 +147,7 @@ public sealed partial class MainViewModel : ObservableObject
             MenuNode.Separator(),
             MenuNode.Item("E_xit", () => ExitRequested?.Invoke())),
         MenuNode.Menu("_Rulers",
-            Toggle("Show _Rulers", s => s.ShowRulers, (s, v) => s.ShowRulers = v),
+            Toggle("_Show Rulers", s => s.ShowRulers, (s, v) => s.ShowRulers = v),
             Toggle("Show _Crosshair", s => s.ShowCrosshair, (s, v) => s.ShowCrosshair = v),
             Toggle("_Position Ticks", s => s.AudioTicks, (s, v) => s.AudioTicks = v),
             Choice("Coordinate C_lues", s => s.ClueMode, (s, v) => s.ClueMode = v,
@@ -150,14 +157,18 @@ public sealed partial class MainViewModel : ObservableObject
             Choice("Edge _Wrap", s => s.EdgeWrap, (s, v) => s.EdgeWrap = v,
                 ("_Off", EdgeWrapMode.Off), ("_Left and Right Edges", EdgeWrapMode.LeftRight), ("_All Edges", EdgeWrapMode.AllEdges))),
         MenuNode.Menu("_Vision",
-            MenuNode.Item("_Describe Under Pointer", Engine.DescribeHere, "Ctrl+D"),
+            MenuNode.Item("_Describe Under Pointer", () => Engine.DescribeHere(), "Ctrl+D"),
             MenuNode.Item("_Read Text Under Pointer", Engine.ReadHere, "Ctrl+R"),
             MenuNode.Separator(),
             Toggle("Name _Controls (Accessibility)", s => s.EnableUia, (s, v) => s.EnableUia = v),
             Toggle("Recognize _Text", s => s.EnableOcr, (s, v) => s.EnableOcr = v),
             Toggle("Name C_olors", s => s.EnableColorFallback, (s, v) => s.EnableColorFallback = v),
-            Toggle("Use Local _Vision AI (Ollama)", s => s.EnableOllama, (s, v) => s.EnableOllama = v),
-            MenuNode.Item("Chec_k Vision AI...", () => _ = CheckVisionAsync()),
+            MenuNode.Check("Use _Local Vision AI (Ollama)", () => S.EnableOllama, v =>
+            {
+                Set(() => S.EnableOllama = v);
+                if (v) _ = Vision.CheckReadyAsync();
+            }),
+            MenuNode.Item("Set _Up Vision AI...", () => _ = Vision.RunAsync()),
             MenuNode.Separator(),
             Choice("Capture _Box Size", s => s.CaptureBoxPx, (s, v) => s.CaptureBoxPx = v,
                 ("_150 Pixels", 150), ("_250 Pixels", 250), ("_350 Pixels", 350), ("_512 Pixels", 512)),
@@ -223,24 +234,19 @@ public sealed partial class MainViewModel : ObservableObject
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { Engine.Say("The settings folder is " + _store.Folder); }
     }
 
-    /// <summary>Says whether local vision AI is ready and what is missing. Downloads nothing.</summary>
-    private async Task CheckVisionAsync()
+    /// <summary>
+    /// A setup question. Its button that goes on has the focus. A screen reader reads the question with that button;
+    /// without one, CursorSight says it.
+    /// </summary>
+    private async Task<bool> AskSetupAsync(string title, string question, string yes)
     {
-        Engine.Say("Checking local vision AI.");
-        OllamaStatus status = await Engine.Vision.CheckStatusAsync(CancellationToken.None);
-        if (!status.IsRunning)
+        bool yesPressed = await Dispatcher.UIThread.InvokeAsync(() =>
         {
-            Engine.Say("Ollama is not running on this computer. Install it from ollama.com or start it, then check again.");
-        }
-        else if (!OllamaVisionService.IsInstalled(status.Models, S.OllamaModel))
-        {
-            string size = AppSettingsModels.DownloadSize(S.OllamaModel) is { } known ? $" It is a download of about {known}." : string.Empty;
-            Engine.Say($"Ollama is running, but the model {S.OllamaModel} is not installed.{size} In a terminal, run: ollama pull {S.OllamaModel}");
-        }
-        else
-        {
-            if (!S.EnableOllama) Set(() => S.EnableOllama = true);
-            Engine.Say("Vision AI is ready and on. Press Control D in this window, or say describe this.");
-        }
+            ShowRequested?.Invoke();
+            if (Engine.Platform.Accessibility?.IsScreenReaderRunning() != true) Engine.Say(question);
+            return _dialogs.ConfirmAsync(title, question, yes, focusYes: true);
+        });
+        Engine.StopSpeaking();
+        return yesPressed;
     }
 }

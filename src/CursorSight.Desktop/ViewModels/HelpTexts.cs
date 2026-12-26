@@ -34,6 +34,8 @@ internal static class HelpTexts
 
         To use your voice, choose Voice, Microphone, Push to Talk. Then press {talkKey}, wait for the sound, and say "what can I say".
 
+        For descriptions of pictures and icons, choose Vision, Set Up Vision AI. It guides you through every step.
+
         If something does not work, Help, Feature Status says what this computer supports and why.
         """;
 

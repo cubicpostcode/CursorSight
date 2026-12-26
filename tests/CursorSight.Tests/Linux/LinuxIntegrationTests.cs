@@ -98,6 +98,13 @@ public sealed class LinuxIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Empty_desktop_has_no_control_and_no_error()
+    {
+        _p.Pointer!.MoveTo(1200, 750);
+        Assert.Null(await _p.Accessibility!.AtPointAsync(1200, 750, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task Controls_under_the_pointer_are_named()
     {
         Assert.StartsWith("Save ", Phrases.Element((await At(0))!));

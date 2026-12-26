@@ -11,7 +11,7 @@
     <Style Selector="NumericUpDown"><Setter Property="FormatString" Value="0" /></Style>
   </Window.Styles>
   <DockPanel Margin="16">
-    <Button DockPanel.Dock="Bottom" Content="_Close" IsCancel="True" Click="OnClose" HorizontalAlignment="Right" Margin="0,12,0,0" />
+    <Button DockPanel.Dock="Bottom" Content="_Close" AutomationProperties.Name="Close" IsCancel="True" Click="OnClose" HorizontalAlignment="Right" Margin="0,12,0,0" />
     <ScrollViewer Focusable="False">
       <StackPanel Margin="0,0,16,0">
         <Label Target="Voice" Content="_Voice" />
@@ -28,12 +28,12 @@
         <NumericUpDown x:Name="Thickness" Minimum="1" Maximum="8" Value="{Binding LineThickness}" AutomationProperties.Name="Ruler thickness" />
         <Label Target="OpacityBox" Content="Ruler _opacity, percent" />
         <NumericUpDown x:Name="OpacityBox" Minimum="10" Maximum="100" Increment="10" Value="{Binding OpacityPercent}" AutomationProperties.Name="Ruler opacity, percent" />
-        <CheckBox Content="_Hide the rulers from screen sharing and capture" IsVisible="{Binding CanHideFromCapture}" IsChecked="{Binding HideRulersFromCapture}" Margin="0,12,0,0" />
+        <CheckBox Content="_Hide the rulers from screen sharing and capture" AutomationProperties.Name="Hide the rulers from screen sharing and capture" IsVisible="{Binding CanHideFromCapture}" IsChecked="{Binding HideRulersFromCapture}" Margin="0,12,0,0" />
         <Label Target="ModelBox" Content="Vision AI _model" />
         <ComboBox x:Name="ModelBox" ItemsSource="{Binding Models}" SelectedItem="{Binding Model}" AutomationProperties.Name="Vision AI model"
                   AutomationProperties.HelpText="{Binding ModelDescription}" />
         <TextBlock Text="{Binding ModelDescription}" TextWrapping="Wrap" Foreground="#C8C8C8" Margin="0,4,0,0" />
-        <CheckBox Content="_Describe by itself when the pointer rests longer" IsChecked="{Binding AutoDescribe}" Margin="0,12,0,0" />
+        <CheckBox Content="_Describe by itself when the pointer rests longer" AutomationProperties.Name="Describe by itself when the pointer rests longer" IsChecked="{Binding AutoDescribe}" Margin="0,12,0,0" />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

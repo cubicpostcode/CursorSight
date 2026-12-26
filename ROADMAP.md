@@ -5,7 +5,7 @@ Order: keep what Windows has, then GNU/Linux, then macOS. State and evidence are
 ## Before a 2.0 beta
 
 - Use by people with Narrator or NVDA on Windows and with Orca on GNU/Linux.
-- Bring back the guided Ollama setup from 1.0. For now 2.0 only checks and explains.
+- Try the guided vision setup with a real Ollama.
 - More tests for the Windows layer. Fair comparison of 2.0 with 1.0, feature by feature.
 - Packages: MSIX for Windows; for GNU/Linux a tar archive first, then deb or Flatpak.
 - Third-party notices made for each package.

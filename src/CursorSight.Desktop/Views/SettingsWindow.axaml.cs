@@ -23,6 +23,7 @@ public sealed partial class SettingsWindow : Window
     public SettingsWindow()
     {
         InitializeComponent();
+        DesktopDialogs.TakeKeyboard(this);
         Opened += (_, _) => Voice.Focus();
     }
 

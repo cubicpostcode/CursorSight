@@ -22,18 +22,25 @@ namespace CursorSight.Desktop.Views;
 
 public sealed partial class MainWindow : Window
 {
+    private Core.Geometry.PixelPoint? _pointerAtKey;
+
+    private Core.Geometry.PixelPoint? Pointer() => (DataContext as MainViewModel)?.Engine.Platform.Pointer?.GetPosition();
+
     public MainWindow()
     {
         InitializeComponent();
-        AddHandler(KeyDownEvent, OnF10, RoutingStrategies.Tunnel, handledEventsToo: true);
+        // A menu opened with the keyboard must start at its first item, not at the one that happens to appear under a resting pointer.
+        MenuItem.PointerEnteredItemEvent.AddClassHandler<MenuItem>((_, e) => e.Handled |= _pointerAtKey != null && _pointerAtKey == Pointer());
+        AddHandler(KeyDownEvent, OnMenuKey, RoutingStrategies.Tunnel, handledEventsToo: true);
         DataContextChanged += (_, _) => AddShortcuts();
         // Something must have the focus from the start: a screen reader reads it, and Alt does nothing without it.
         Opened += (_, _) => StatusBox.Focus();
     }
 
     /// <summary>Opens or leaves the menu bar. Without this, F10 does not move the focus there, and a screen reader stays silent.</summary>
-    private void OnF10(object? sender, KeyEventArgs e)
+    private void OnMenuKey(object? sender, KeyEventArgs e)
     {
+        _pointerAtKey = Pointer();
         if (e is { Key: Key.F10, KeyModifiers: KeyModifiers.None })
         {
             if (MainMenu.IsKeyboardFocusWithin)
@@ -43,8 +50,16 @@ public sealed partial class MainWindow : Window
             }
             else
             {
+                MainMenu.Open(); // Makes the letters of the menus work.
                 MainMenu.ContainerFromIndex(0)?.Focus(NavigationMethod.Directional);
             }
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && FocusManager?.GetFocusedElement() is MenuItem { IsSubMenuOpen: false } item && item.Parent == MainMenu)
+        {
+            // Back to the content, as in other apps.
+            MainMenu.Close();
+            StatusBox.Focus();
             e.Handled = true;
         }
     }

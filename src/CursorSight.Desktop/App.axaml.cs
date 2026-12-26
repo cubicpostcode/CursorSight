@@ -69,6 +69,7 @@ public sealed class App : Application
         desktop.Exit += (_, _) =>
         {
             closing.Cancel();
+            model.Vision.Dispose();
             tray?.Dispose();
             engine.Dispose();
         };
@@ -76,6 +77,7 @@ public sealed class App : Application
         engine.Platform.Shortcuts?.Register();
         model.ShortcutsRegistered();
         engine.Start();
+        _ = model.Vision.WarmUpQuietlyAsync();
         _ = Program.ListenForOtherInstancesAsync(() => Dispatcher.UIThread.Post(window.ShowAndActivate), closing.Token);
     }
 
@@ -92,7 +94,7 @@ public sealed class App : Application
             var menu = new NativeMenu();
             menu.Items.Add(Item("Open Window", window.ShowAndActivate));
             menu.Items.Add(Item("Pause or Resume Tracking", model.Engine.TogglePause));
-            menu.Items.Add(Item("Describe Under Pointer", model.Engine.DescribeHere));
+            menu.Items.Add(Item("Describe Under Pointer", () => model.Engine.DescribeHere()));
             menu.Items.Add(new NativeMenuItemSeparator());
             menu.Items.Add(Item("Exit", window.Close));
             var tray = new TrayIcon
