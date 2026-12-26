@@ -19,10 +19,10 @@ Everything to paste is below, in the order Partner Center asks for it. The techn
 3. Build the Store package with them (PowerShell, in the `Packaging` folder):
 
 ```powershell
-.\build-msix.ps1 -IdentityName "<Name>" -Publisher "<Publisher>" -PublisherDisplayName "<Display name>" -Version 1.0.0.0
+.\build-msix.ps1 -IdentityName "<Name>" -Publisher "<Publisher>" -PublisherDisplayName "<Display name>" -Version 2.0.0.0
 ```
 
-   The result is `Packaging\out\CursorSight_1.0.0.0_x64.msix`. The Store signs it; you need no certificate.
+   The result is `Packaging\out\CursorSight_2.0.0.0_x64.msix`. The Store signs it; you need no certificate.
    If the Windows SDK is not installed, add `-SdkBin "<folder with makeappx.exe and makepri.exe>"`.
 
 ## 2. Start a submission
@@ -48,11 +48,12 @@ Fill in the IARC questionnaire: no violence, no user-generated content, no shari
 no purchases inside the app, no unrestricted internet access. The expected result is 3+ / Everyone.
 
 ### Packages
-Upload `CursorSight_1.0.0.0_x64.msix`. Device family: **Windows 10/11 Desktop**.
+Upload `CursorSight_2.0.0.0_x64.msix`. Device family: **Windows 10/11 Desktop**.
 
 ### Submission options → Notes for certification
-Paste section 2 of `STORE_SUBMISSION_NOTES.md`. In **Restricted capabilities**, paste section 1 (the
-`runFullTrust` justification).
+Paste section 2 of `STORE_SUBMISSION_NOTES.md`. In **Restricted capabilities**, paste both justifications
+from section 1: `runFullTrust` and `unvirtualizedResources`. Microsoft may refuse the second one. Then remove it and the
+`virtualization` parts from `Package.appxmanifest`: CursorSight notices, and opens the Ollama download page instead.
 
 ## 3. Store listing (English, United States)
 
@@ -61,7 +62,7 @@ CursorSight
 
 ### Description (paste as is)
 
-CursorSight tells you what is under your mouse pointer and where the pointer is on the screen. It is made for blind and low-vision people, and is designed to work alongside NVDA, JAWS, Narrator and Windows Magnifier.
+CursorSight tells you what is under your mouse pointer and where the pointer is on the screen. It is made for blind and low-vision people, and is designed to work alongside NVDA, JAWS, Narrator and Windows Magnifier. Its optional picture descriptions use Ollama, separate free software that CursorSight can install for you.
 
 Rest the pointer anywhere and CursorSight speaks what it finds: the name of a button or link, text inside pictures, scanned pages and apps that screen readers cannot reach, or the color and contrast of an area. Positions are spoken as simple percentages, X from 0% at the left to 100% at the right, and Y from 0% at the bottom to 100% at the top, so you can remember where things are and find them again. With several screens, each screen has its own 0% to 100% and is named when you move onto it.
 
@@ -69,7 +70,7 @@ Audio ticks pan from left to right and rise in pitch as you move up, so you can 
 
 Use your voice as a hands-free keyboard: say "tab", "enter" or "escape", move the pointer exactly with "three pixels left" or "go to x 30 y 70", jump with "next screen", and "click" with a spoken confirmation of what was clicked. Push to Talk (Control+Alt+Space) means it only listens when you ask.
 
-Optional private vision AI describes pictures, icons and anything without text. It runs on your own PC with the free Ollama app. A guided setup does everything for you: it picks the right model for your computer, downloads it once with spoken progress, and then describes what is under your pointer straight away.
+Optional private vision AI describes pictures, icons and anything without text. It runs on your own PC with the free Ollama app. On Windows 11, one OK does everything: CursorSight recommends what your computer needs, installs Ollama and the right model with spoken progress, and then describes what is under your pointer.
 
 Private by design: no account, no ads, no telemetry. Screen content and audio never leave your PC. Speech recognition works offline. One purchase, no subscription.
 

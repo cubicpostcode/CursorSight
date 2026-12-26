@@ -2,7 +2,9 @@
 
 Product: **CursorSight**. Category: Utilities & tools (subcategory: Accessibility). Price: **$4.99 USD**, one-time paid app.
 Licensing: native Microsoft Store licensing. Set **Pricing and availability → Base price → $4.99** in Partner Center. The app has no trial, no in-app purchases, no license checks of its own, no external payment links, no nag screens and no upsells.
-Updates: delivered only by the Microsoft Store. The app contains no self-updater and never downloads or runs executables.
+Updates: delivered only by the Microsoft Store. The app contains no self-updater. The only program it can download and run is Ollama's official installer, after the user's OK.
+
+**Before submitting 2.0:** the parts about Ollama and packaging below describe 2.0. The rest was written for 1.0 (WPF, menu names, reviewer steps) and must be checked against 2.0 first.
 
 ---
 
@@ -18,7 +20,15 @@ Updates: delivered only by the Microsoft Store. The app contains no self-updater
 > 6. **Global hotkeys** (`RegisterHotKey`: Ctrl+Alt+Space talk, Ctrl+Alt+Enter "what's here", Ctrl+Alt+Escape pause) so blind users can use the app from any window. No keyboard hook is installed.
 > 7. **Optional edge wrap** (`RegisterRawInputDevices` with `RIDEV_INPUTSINK` for relative mouse movement, then `SetCursorPos`). When the user turns it on, pushing the pointer past the outer left/right desktop edge brings it back on the opposite side. Raw input is read only for movement deltas; no low-level mouse hook is installed, and nothing is recorded.
 >
-> The app runs as a standard user (`asInvoker`) and never requests elevation. It writes only to `%LocalAppData%\CursorSight\` (installed as MSIX, Windows redirects this to the package's `LocalCache\Local\CursorSight\` folder, and the app shows that real path). It makes no network calls except to the local Ollama server, and only for the optional vision AI feature (setup, descriptions, Test Connection, Download Model, and the read-only check in Feature Status). In that case it talks only to the user's own local Ollama server (default `http://localhost:11434`) and refuses Ollama cloud models. The guided setup can, after the user confirms, start an Ollama app the user already installed (`%LocalAppData%\Programs\Ollama\ollama app.exe`) and ask that local Ollama server to download a model; it never downloads or runs executables itself, and "Get Ollama" only opens https://ollama.com/download in the browser after confirmation. No screen content, audio or telemetry ever leaves the PC.
+> The app runs as a standard user (`asInvoker`) and never requests elevation. It writes only to `%LocalAppData%\CursorSight\` (installed as MSIX, Windows redirects this to the package's `LocalCache\Local\CursorSight\` folder, and the app shows that real path). It makes no network calls except to the local Ollama server, and only for the optional vision AI feature (setup, descriptions, Test Connection, Download Model, and the read-only check in Feature Status). In that case it talks only to the user's own local Ollama server (default `http://localhost:11434`) and refuses Ollama cloud models. The guided setup can, after the user confirms, start an Ollama app the user already installed (`%LocalAppData%\Programs\Ollama\ollama app.exe`) and ask that local Ollama server to download a model; it never uses administrator rights. If Ollama is missing, the setup shows one question that names Ollama and the model, their sizes and their folders. Only after the user's OK does it download Ollama's official installer (one fixed version, from Ollama's GitHub releases over HTTPS, checked by its SHA-256 sum) and run it. On Windows 10 it only opens https://ollama.com/download in the browser. No screen content, audio or telemetry ever leaves the PC.
+
+### `unvirtualizedResources` justification (copy and paste)
+
+> CursorSight's optional picture descriptions need Ollama (https://ollama.com), separate free software that runs AI models on the user's own PC. Our users are blind or have low vision, and finding, downloading and installing a second program through a web browser is a real barrier for them. After one clearly worded question and the user's OK, CursorSight therefore runs Ollama's official, signed, per-user installer.
+>
+> Without this capability, Windows would redirect what that installer writes into CursorSight's private package folder. Other programs, including Ollama's own updater and uninstaller, could not find it, and it would vanish when CursorSight is uninstalled.
+>
+> We exempt only what Ollama's installer needs: its folders `%LocalAppData%\Programs\Ollama` and `%LocalAppData%\Ollama`, the user's Start menu folder for its shortcut, and the registry keys `HKCU\Environment` (the user's PATH and Ollama's model folder), `HKCU\Software\Classes\ollama` and Ollama's own uninstall entry. CursorSight's own settings and log stay virtualized. Nothing is written there unless the user agrees to install Ollama. The user can remove Ollama at any time in Windows Settings, Apps. This follows Store policy 10.2.3: the secondary software directly enhances CursorSight.
 
 ---
 
@@ -37,8 +47,7 @@ Paste this into **Submission options → Notes for certification**:
 > 7. **Settings:** **Settings → Customize Everything…** opens a tabbed dialog. Changes apply live and are saved to `%LocalAppData%\CursorSight\settings.json`. **Reset to Defaults** restores everything. **Settings → Export Settings…** saves the current settings as JSON. The Save dialog suggests `CursorSight-settings.json` in Documents, and any name can be typed. **Settings → Import Settings…** loads such a file, validates it and applies it live.
 > 8. **Graceful degradation (expected on a clean VM):**
 >    - **Voice → Microphone → Push to Talk** with no microphone: the selection returns to Off and the app says/shows that microphone voice control is unavailable. It does not crash or show an error dialog.
->    - **Vision → Describe Under Cursor Now** (Ctrl+D) or **Vision → Set Up Vision AI (Guided)…**: the app offers its guided setup (Ctrl+D first asks "Set up local vision AI now?"), then checks for a local Ollama. On a clean VM Ollama is not installed, so it asks whether to open the Ollama download page. **No** cancels; **Yes** only opens https://ollama.com/download in the default browser. Nothing is downloaded, installed or started by the app.
->    - **Vision → Get Ollama (Opens Website)** asks for confirmation and then only opens https://ollama.com/download in the default browser.
+>    - **Vision → Describe Under Cursor Now** (Ctrl+D) or **Vision → Set Up Vision AI (Guided)…**: the app offers its guided setup (Ctrl+D first asks "Set up local vision AI now?"), then checks for a local Ollama. On a clean VM Ollama is not installed, so one question recommends installing it with a vision model (about 5.4 GB), and names both folders. The same question appears once at the first start. **Cancel** changes nothing. **OK, Install** downloads and installs both, which needs an internet connection and about 12 GB of space. On Windows 10 it asks whether to open the Ollama download page instead.
 > 9. **Help menu:** press **F1** for the Quick Start Guide. Each help window has large high-contrast text, reads itself aloud, speaks one line at a time with the Up/Down arrows, and has Read Aloud, Copy and Close (Esc) buttons. **Help → Feature Status & Troubleshooting** reports which features work on this PC. On a clean VM this means no microphone or recognizer and Ollama off, and no connection is attempted. **Help → Privacy & Local Data** and **Help → About CursorSight** show the Local-Only Data Notice; About also lists version, system and third-party license information.
 > 10. **Exit:** File → Exit, Alt+F4 or tray → Exit. All resources are released and the tray icon is removed.
 >
@@ -85,7 +94,8 @@ Paste this into **Submission options → Notes for certification**:
 
 - `runFullTrust` is **required** (restricted; paste the justification from section 1).
 - `microphone` is **optional**. It makes CursorSight appear under *Settings → Privacy & security → Microphone*. Voice features degrade gracefully when access is denied or no microphone exists.
-- Do **not** declare `internetClient`. Loopback traffic to `localhost:11434` from a full-trust desktop process does not need it, and the app makes no internet calls.
+- `unvirtualizedResources` is **restricted** too; paste its justification from section 1. The exact exceptions are in `Packaging\Package.appxmanifest`, which is the manifest that counts; the one above is shortened.
+- `internetClient` is not needed: a full-trust desktop process can connect without it.
 - No `allowElevation`, no `broadFileSystemAccess` and no other restricted capabilities.
 
 ### Packaging checklist
@@ -93,7 +103,7 @@ Paste this into **Submission options → Notes for certification**:
 - [x] Build the package with `Packaging\build-msix.ps1` (publishes self-contained `win-x64`, adds the logos from `Packaging\Assets`, writes the manifest from `Packaging\Package.appxmanifest`, indexes `resources.pri` and packs with `makeappx`). Step-by-step Partner Center instructions and listing text: `Packaging\StoreListing\PARTNER_CENTER_GUIDE.md`.
 - [ ] Make sure `models\v5\*.onnx` and `ppocrv5_latin_dict.txt` are in the package (the RapidOcrNet build targets copy them to the output). The app pins its working directory to the install folder at startup so OCR finds them.
 - [ ] Package identity name, publisher and publisher display name match the values reserved in Partner Center.
-- [ ] Version uses four parts with the last part 0 (for example `1.0.0.0`).
+- [ ] Version uses four parts with the last part 0 (for example `2.0.0.0`).
 - [ ] Run the **Windows App Certification Kit** (`appcert.exe`) on the `.msix` locally before you submit.
 - [ ] The app never writes to its install folder (settings and `error.log` go only to `%LocalAppData%\CursorSight\`).
 - [ ] The app manifest is `asInvoker` (the .NET SDK default embedded manifest; no elevation is requested).

@@ -1,7 +1,7 @@
 # Third-party components in 2.0
 
 Checked on 2026-12-26 from the licence data inside each package. All are compatible with GPL-3.0-or-later.
-Before a release, the full licence texts must go into each package. `Packaging/THIRD-PARTY-NOTICES.txt` covers 1.0 only.
+The full licence texts must go into each package. `Packaging/THIRD-PARTY-NOTICES.txt` covers the Windows x64 package of 2.0.
 
 | Component | Version | Licence |
 |---|---|---|

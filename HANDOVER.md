@@ -41,7 +41,10 @@ again from a new process. After changing packages, run `dotnet restore --force-e
 
 Vision installation: `VisionSetup` (steps and the question), `IOllamaProgram` (one class for each system), `VerifiedDownload`. For a newer Ollama,
 change `OllamaPackage.Release`, and the sizes and SHA-256 sums in `WindowsOllama` and `LinuxOllama`. Then push a commit with `[real install]` in its
-message: CI installs everything for real on empty Windows and Linux machines. Never set `CURSORSIGHT_REAL_INSTALL` on a computer somebody uses.
+message: CI installs everything for real on empty Windows and Linux machines, and once more from the installed Store package. Never set `CURSORSIGHT_REAL_INSTALL` on a computer somebody uses.
+
+Store package: `Packaging/build-msix.ps1` (needs the Windows SDK). If it says that the notices do not match, run `Packaging/make_notices.py` after it.
+`tests/windows/package-check.ps1` checks the installed package, on CI only.
 
 ## Rules
 
@@ -54,7 +57,7 @@ Decisions and their reasons are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Waiting for the owner
 
-- Store package of 2.0: to let it install Ollama itself, it needs the `unvirtualizedResources` capability, which Microsoft must approve.
-  Until then it opens the download page. The Store notes and privacy text must also mention the Ollama download.
-
+- Store submission of 2.0: Partner Center identity and the two capability requests. `unvirtualizedResources` needs Microsoft's approval; texts are in
+  `STORE_SUBMISSION_NOTES.md`. If refused, remove it from the manifest and CursorSight opens the download page. Publish the new privacy policy first.
+  The reviewer steps and screenshots still show 1.0.
 - Linux voice commands: Vosk (Apache-2.0) would need a model of about 40 MB. Bundle it, or let people add it?

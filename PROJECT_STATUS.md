@@ -67,6 +67,8 @@ T = an automated test covers it on that system. B = built, not checked there by 
   and both were right. A real screen has not been tried with a real Ollama.
 - Real installation in CI, 2026-12-26: from one OK to "ready" in about 2.5 minutes on Windows and 1.5 on Ubuntu, on a very fast connection.
   Without a graphics card the first description took 30 to 50 seconds. Not tried for real: ARM64, another folder or drive, updating an old Ollama.
+- Store package, Windows x64: built and installed in CI on Windows Server 2025 (build 26100). One OK installed Ollama into its usual folders, and Ollama kept
+  working after CursorSight was removed. Not tried: Windows 11 Home or Pro, Windows 10, a copy from the Store itself, and an update from 1.0.
 - CursorSight installs one tested Ollama version. On GNU/Linux it stays at that version, because nothing updates it there.
 - The owner found that resting on a photo gave no description (vision AI was off, and nothing said so). Fixed on 2026-12-26 and
   tried with a drawn face with a hat and the real `qwen3-vl:4b-instruct`. Not yet tried on photos in a real browser.
