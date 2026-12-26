@@ -114,7 +114,10 @@ public sealed class OllamaInstallTests : IVisionSetupHost
             if (speech.TryNext(TimeSpan.FromSeconds(1), out string? said)) _output.WriteLine($"{clock.Elapsed.TotalSeconds:0} s: {said}");
         }
         await run;
-        while (speech.TryNext(TimeSpan.FromSeconds(settings.EnableOllama ? 100 : 1), out string? said)) _output.WriteLine($"{clock.Elapsed.TotalSeconds:0} s: {said}");
+        // These computers have no graphics card. A description, or the reason why there is none, must come all the same.
+        string last = string.Empty;
+        while (speech.TryNext(TimeSpan.FromSeconds(last.Length == 0 || last.StartsWith("Vision AI is ready", StringComparison.Ordinal) ? 330 : 8), out string? said)) _output.WriteLine($"{clock.Elapsed.TotalSeconds:0} s: {last = said!}");
+        Assert.False(last.StartsWith("Vision AI is ready", StringComparison.Ordinal), "Silence after that.");
         Assert.Equal(1, _questions);
         Assert.NotNull(ollama.Find());
         Assert.True(settings.EnableOllama);

@@ -49,12 +49,6 @@ try {
     Check 'window opens' ($main -ne [IntPtr]::Zero)
     Start-Sleep -Milliseconds 1500
     $root = [Windows.Automation.AutomationElement]::FromHandle($main)
-    if ($env:CI -and [N]::GetForegroundWindow() -ne $main) {
-        # Test machines can have a window of their own in front. Windows allows the switch after a key press.
-        [N]::keybd_event(0x12, 0, 0, 0); [void][N]::SetForegroundWindow($main); [N]::keybd_event(0x12, 0, 2, 0); Start-Sleep -Milliseconds 800
-        if ((Focused) -ne 'Status') { [N]::keybd_event(0x1B, 0, 0, 0); [N]::keybd_event(0x1B, 0, 2, 0) }
-        '      brought to the front by the test'
-    }
     # A new settings folder makes this a first start, which offers vision AI in one question. The answer here is no.
     $setup = [IntPtr]::Zero
     if (Until { $w = [N]::Windows($p.Id) | Where-Object Value -eq 'Set Up Vision AI' | Select-Object -First 1; if ($w) { $script:setup = $w.Key; $true } } 25) {
@@ -65,6 +59,12 @@ try {
         $cancel.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
         Start-Sleep -Milliseconds 800
     } elseif (-not $hadSettings) { Check 'the first start offers vision AI' $false }
+    if ($env:CI -and [N]::GetForegroundWindow() -ne $main) {
+        # Test machines can have a window of their own in front. Windows allows the switch after a key press.
+        [N]::keybd_event(0x12, 0, 0, 0); [void][N]::SetForegroundWindow($main); [N]::keybd_event(0x12, 0, 2, 0); Start-Sleep -Milliseconds 800
+        if ((Focused) -ne 'Status') { [N]::keybd_event(0x1B, 0, 0, 0); [N]::keybd_event(0x1B, 0, 2, 0) }
+        '      brought to the front by the test'
+    }
     $front = [N]::GetForegroundWindow() -eq $main
     if ($front -or -not $env:CI) { Check 'window is in front' $front }
     else { 'SKIP  focus and keyboard: this test machine keeps another window in front' }
