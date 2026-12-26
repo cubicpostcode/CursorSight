@@ -64,7 +64,8 @@ internal sealed class AtSpiProbe(AtSpiBus bus, X11Connection? x) : IAccessibilit
 
     public async Task<AccessibleElement?> AtPointAsync(int px, int py, CancellationToken ct)
     {
-        if (x?.WindowUnderPointer() is not var (_, pid, bounds)) return null;
+        if (x == null) return await FocusedPasswordAsync(ct).ConfigureAwait(false);
+        if (x.WindowUnderPointer() is not var (_, pid, bounds)) return null;
         try
         {
             NodeRef best = default;
@@ -83,6 +84,32 @@ internal sealed class AtSpiProbe(AtSpiBus bus, X11Connection? x) : IAccessibilit
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// Wayland does not say what is at a point, so a password field under the pointer cannot be recognised. While one has the
+    /// focus, it counts as being everywhere: nothing on the screen is read.
+    /// </summary>
+    private async Task<AccessibleElement?> FocusedPasswordAsync(CancellationToken ct) => await FocusedAsync(ct).ConfigureAwait(false) is { IsProtected: true } password ? password : null;
+
+    /// <summary>The window that has the focus, for sessions where the display server does not tell.</summary>
+    public async Task<ForegroundWindow> ActiveWindowAsync(CancellationToken ct)
+    {
+        try
+        {
+            foreach (NodeRef app in await AppsAsync(0, ct).ConfigureAwait(false))
+            {
+                foreach (NodeRef top in await Try(bus.ChildrenAsync(app), []).ConfigureAwait(false))
+                {
+                    if (!Has(await Try(bus.StatesAsync(top), 0UL).ConfigureAwait(false), StateActive)) continue;
+                    bool own = await Try(bus.ProcessIdAsync(app.Bus), 0u).ConfigureAwait(false) == (uint)Environment.ProcessId;
+                    bool shell = await Try(bus.NameAsync(app), string.Empty).ConfigureAwait(false) is "gnome-shell" or "plasmashell";
+                    return new ForegroundWindow(await Try(bus.NameAsync(top), string.Empty).ConfigureAwait(false), true, shell, own);
+                }
+            }
+        }
+        catch (Exception ex) when (IsExpected(ex)) { }
+        return new ForegroundWindow(string.Empty, true, false, false);
     }
 
     /// <summary>Apps of the given process, or every app when the process is unknown (sandboxed apps report another number).</summary>

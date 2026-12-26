@@ -164,7 +164,7 @@ public sealed class PictureTests : IDisposable
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.White);
         Assert.False(PictureDetector.LooksLikePhoto(crop, wide: true));
-        using var font = new SKFont(SKTypeface.Default, 14);
+        using var font = new SKFont(TestFont.Typeface, 14);
         using var ink = new SKPaint { Color = SKColors.Black, IsAntialias = true };
         for (int y = 14; y < 250; y += 17) canvas.DrawText("The quick brown fox jumps over the lazy dog", 0, y, font, ink);
         Assert.False(PictureDetector.LooksLikePhoto(crop, wide: true));

@@ -28,7 +28,11 @@ speech-dispatcher, espeak-ng, pulseaudio, xdotool, x11-utils and python3-gi with
 3. `./run-integration.sh <folder>/CursorSight.Tests`
 4. The same for the app: `./run-integration.sh <path>/shell-check.sh <folder with the CursorSight program>`
 
-Repeat both with `CURSORSIGHT_COMPOSITOR=0`. CI does all of this on every push to `refactor/**` (`.github/workflows/ci.yml`),
+Wayland: `run-wayland.sh <folder>/CursorSight.Tests -class CursorSight.Tests.Linux.WaylandIntegrationTests` and `run-wayland.sh wayland-shell-check.sh <folder>`,
+in a hidden GNOME session (packages: see `package-check.sh`). `approve.py` answers GNOME's questions there. In WSL, `/tmp/.X11-unix` is read-only and
+needs a private mount: `unshare -m`, then `mount -t tmpfs -o mode=1777 none /tmp/.X11-unix`. `CURSORSIGHT_PICTURES=<folder>` keeps a picture of each failure.
+
+Repeat the two X11 checks with `CURSORSIGHT_COMPOSITOR=0`. CI does all of this on every push to `refactor/**` (`.github/workflows/ci.yml`),
 on standard runners, which are free for public repositories.
 
 `tests/windows/shell-check.ps1` opens the real window, speaks and moves the pointer. Leave the mouse alone while it runs, and ask the owner

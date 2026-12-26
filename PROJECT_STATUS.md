@@ -16,7 +16,8 @@ To continue the work, read [HANDOVER.md](HANDOVER.md).
 | Store package (MSIX), Windows x64 | Done, tested as an installed package in CI. Not submitted |
 | GNU/Linux voice commands, offline, with the speech model included | Done. Not tried by a person |
 | GNU/Linux packages, x64 and ARM64: .deb and archive with installer | Done, installed on empty systems in CI. Not released |
-| Wayland, rest of macOS | Not started |
+| Wayland, through the desktop portals | First version, tested with GNOME 50. No rulers, edge wrap or control names |
+| Rest of macOS | Not started |
 
 ## What was checked, and how
 
@@ -27,7 +28,7 @@ Everything else below is automatic. Results: [CI runs](https://github.com/cubicp
 |---|---|---|---|---|
 | Windows x64 and ARM64 | Yes | 77: core, OCR, vision, 3 for the Windows layer | Yes, read back through UI Automation. Also opened on the owner's PC | Briefly, by the owner |
 | GNU/Linux X11, x64 and ARM64 | Yes | 86: core, OCR, vision, 11 integration | Yes, read back through AT-SPI | No |
-| GNU/Linux Wayland | Same build | None | No | No |
+| GNU/Linux Wayland, GNOME 50 | Same build | 6 integration, besides the core | Yes, read back through AT-SPI | No |
 | macOS ARM64 | Yes | 68: core, OCR, vision | No | No |
 | macOS x64 | Not tried | None | No | No |
 
@@ -40,24 +41,24 @@ T = an automated test covers it on that system. B = built, not checked there by 
 
 | Feature | Windows | Linux X11 | Linux Wayland | macOS |
 |---|---|---|---|---|
-| Pointer position, percent for each screen | T | T | – | B |
-| Move and click the pointer | B | T | – | L: moves only, B |
-| Name the control under the pointer | T | T | – | – |
-| Read the focused control | B | T | B | – |
-| Password fields never read | B | T | B | – |
-| Screen capture for text, color and vision | B | T | – | – |
+| Pointer position, percent for each screen | T | T | T | B |
+| Move and click the pointer | B | T | T | L: moves only, B |
+| Name the control under the pointer | T | T | – : reads the text there | – |
+| Read the focused control | B | T | T | – |
+| Password fields never read | B | T | T, L: nothing is read while one has the focus | – |
+| Screen capture for text, color and vision | B | T | T | – |
 | Text recognition engine | T | T | T (same build) | T, but no capture yet |
 | Guided setup for local vision AI (Ollama), fake server | T: steps, not the window | T | T: steps, not the window | T: steps, not the window |
-| Installing Ollama and the model for you | T: x64, for real in CI. Dialog checked on x64 and ARM64 | T: x64, for real in CI | – | – : opens the download page |
+| Installing Ollama and the model for you | T: x64, for real in CI. Dialog checked on x64 and ARM64 | T: x64, for real in CI | B | – : opens the download page |
 | Resting on a picture describes it, fake server | T: all but the system layer | T: all but the system layer | T: all but the system layer | T: all but the system layer |
-| Describing the screen with a real model | B: a drawn picture only, by hand | B | – | – |
+| Describing the screen with a real model | B: a drawn picture only, by hand | B | B | – |
 | Speech | B | T | B | – |
 | Position ticks and sounds | B | T | B | – |
-| Voice commands | B | T: synthetic voices, virtual microphone | L: listens, but most commands cannot act | – |
-| Shortcuts in every app | B | T | – | – |
+| Voice commands | B | T: synthetic voices, virtual microphone | B | – |
+| Shortcuts in every app | B | T | T, other key for pause | – |
 | Rulers and crosshair | T | T, L: clear around the pointer, needs a compositor | – | – |
 | Edge wrap | B | B | – | – |
-| Menu, keyboard use, names for screen readers | T | T | B | B |
+| Menu, keyboard use, names for screen readers | T | T | L: opens and can be read, T | B |
 | Settings file, same format as 1.0 | T | T | T (same build) | T |
 
 "Windows B" means the 2.0 code there is new or moved from 1.0 and reports itself as available, but no test checks its result.
@@ -75,6 +76,9 @@ T = an automated test covers it on that system. B = built, not checked there by 
 - GNU/Linux voice commands, tried with synthetic voices only, 2026-12-26: two natural-sounding Windows voices got 38 of 39 commands right, and the miss
   ("backspace") is fixed. Three robotic espeak-ng voices got 33 to 36. None of 25 ordinary sentences set off a command. A command said right after
   other talk, without a pause, is ignored. English only. Real people, accents, noise and microphones have not been tried.
+- Wayland, tried 2026-12-26 on GNOME 50 without a screen: one screen at 100%, one GTK 3 app. The permission is asked for once and remembered.
+  Not tried: KDE, several or scaled screens, a real graphics card, what happens after the screen was locked, and a person using it.
+  GNOME has no way to tell an app that a mouse button is held down, so CursorSight may speak while something is dragged.
 - GNU/Linux packages: installed in empty containers in CI on 2026-12-26, x64 and ARM64: Debian 12 and 13, Ubuntu 22.04, 24.04 and 26.04. Both the .deb and the archive
   install, start, find the speech recognizer and are removed completely. The window was used by keyboard on a virtual desktop. Not tried: a real
   desktop, a software center, Fedora, Arch or openSUSE, and speaking a command to the installed package.

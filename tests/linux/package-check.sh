@@ -27,11 +27,23 @@ apt-get install -yq xvfb xauth openbox picom espeak-ng pulseaudio pulseaudio-uti
 su person -c "timeout 150 '$tests/run-integration.sh' '$tests/shell-check.sh' /usr/lib/cursorsight" > /tmp/shell.log 2>&1 || { tail -30 /tmp/shell.log; exit 1; }
 grep -q 'Shell check passed' /tmp/shell.log; ok 'window, keyboard and first start'
 
-# 3. Removed completely.
+# 3. The same on Wayland, where the system's GNOME is new enough to share its screen with permission.
+case "$ID:$VERSION_ID" in debian:13 | ubuntu:26.04)
+  apt-get install -yq --no-install-recommends gnome-shell xwayland xdg-desktop-portal xdg-desktop-portal-gnome xdg-desktop-portal-gtk gnome-control-center pipewire pipewire-pulse wireplumber dbus libglib2.0-bin fonts-dejavu-core adwaita-icon-theme libcap2-bin >/tmp/apt.log 2>&1 || { tail -20 /tmp/apt.log; exit 1; }
+  setcap -r "$(command -v gnome-shell)" 2>/dev/null || true # A container may not give it the priority it asks for.
+  mkdir -p /tmp/.X11-unix; chmod 1777 /tmp/.X11-unix
+  su person -c "LIMIT=90 '$tests/run-wayland.sh' bash '$tests/wayland-shell-check.sh' /usr/lib/cursorsight" > /tmp/wayland.log 2>&1 || { tail -60 /tmp/wayland.log; exit 1; }
+  grep -q 'Wayland shell check passed' /tmp/wayland.log; ok 'Wayland: permission, window, second start'
+  rm -f /tmp/.X11-unix/*
+  su person -c "LIMIT=90 '$tests/run-wayland.sh' '$packages/tests/CursorSight.Tests' -class CursorSight.Tests.Linux.WaylandIntegrationTests" > /tmp/wayland.log 2>&1 || { tail -90 /tmp/wayland.log; exit 1; }
+  grep 'Total:' /tmp/wayland.log; ok 'Wayland: pointer, screen, clicks, keys, shortcuts, password fields'
+esac
+
+# 4. Removed completely.
 apt-get purge -yq cursorsight >/dev/null 2>&1
 [ -z "$(find /usr -ipath '*cursorsight*')" ] || { echo 'FAIL  left behind:'; find /usr -ipath '*cursorsight*'; exit 1; }; ok 'removed without a trace'
 
-# 4. The archive, for one user.
+# 5. The archive, for one user.
 cp "$packages"/cursorsight-*-linux-"$([ "$(uname -m)" = aarch64 ] && echo arm64 || echo x64)".tar.xz /tmp/c.tar.xz; chmod 644 /tmp/c.tar.xz
 su person -c 'cd ~ && tar xf /tmp/c.tar.xz && cd cursorsight-*/ && ./install.sh > ~/log && ~/.local/bin/cursorsight --version && ./install.sh >/dev/null && ./install.sh --remove'
 su person -c 'grep "^Voice commands: " ~/log; [ -z "$(find ~/.local -iname "*cursorsight*")" ]'; ok 'archive installs, updates and is removed'

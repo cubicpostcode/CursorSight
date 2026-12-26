@@ -130,7 +130,9 @@ jobs:
         with:
           global-json-file: global.json
       - name: Build the packages
-        run: Packaging/linux/build.sh ${{ matrix.arch }}
+        run: |
+          Packaging/linux/build.sh ${{ matrix.arch }}
+          dotnet publish tests/CursorSight.Tests -f net11.0 -c Release -r linux-${{ matrix.arch }} --self-contained -o Packaging/out/tests --nologo -v q
       - name: Install them on empty systems
         run: |
           systems='debian:12 debian:13 ubuntu:22.04 ubuntu:24.04 ubuntu:26.04'

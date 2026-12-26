@@ -193,8 +193,8 @@ public sealed partial class MainViewModel : ObservableObject
             MenuNode.Item("_Import Settings...", () => _ = ImportAsync()),
             MenuNode.Item("_Open Settings Folder", OpenSettingsFolder)),
         MenuNode.Menu("_Help",
-            MenuNode.Item("_Quick Start", () => _dialogs.ShowText("Quick Start", HelpTexts.QuickStart(TalkKey)), "F1"),
-            MenuNode.Item("_Keyboard Shortcuts", () => _dialogs.ShowText("Keyboard Shortcuts", HelpTexts.Shortcuts(TalkKey))),
+            MenuNode.Item("_Quick Start", () => _dialogs.ShowText("Quick Start", HelpTexts.QuickStart(TalkKey, HereKey, PauseKey)), "F1"),
+            MenuNode.Item("_Keyboard Shortcuts", () => _dialogs.ShowText("Keyboard Shortcuts", HelpTexts.Shortcuts(TalkKey, HereKey, PauseKey))),
             MenuNode.Item("_Voice Commands List", () => _dialogs.ShowText("Voice Commands", HelpTexts.VoiceCommands)),
             MenuNode.Item("Feature _Status", () => _dialogs.ShowText("Feature Status", HelpTexts.FeatureStatus(Engine))),
             MenuNode.Item("_Privacy", () => _dialogs.ShowText("Privacy", HelpTexts.Privacy(_store.Folder))),
@@ -202,6 +202,8 @@ public sealed partial class MainViewModel : ObservableObject
     ];
 
     private string TalkKey => Engine.Platform.Shortcuts?.TalkKey ?? "not available";
+    private string HereKey => Engine.Platform.Shortcuts?.WhatsHereKey ?? "not available";
+    private string PauseKey => Engine.Platform.Shortcuts?.PauseKey ?? "not available";
 
     // ------------------------------------------------------------------ actions
 

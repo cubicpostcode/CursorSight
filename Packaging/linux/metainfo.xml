@@ -16,9 +16,9 @@
       <li>Voice commands such as "click" or "go to x 30 y 70", offline</li>
       <li>Describes pictures with a model on your own computer, if you want it</li>
     </ul>
-    <p>It needs a desktop that uses X11. On Wayland, most functions are not available.</p>
+    <p>It works on X11 and Wayland. On Wayland, the desktop asks for your permission first, and the rulers are not available.</p>
   </description>
-  <launchable type="desktop-id">cursorsight.desktop</launchable>
+  <launchable type="desktop-id">io.github.cubicpostcode.CursorSight.desktop</launchable>
   <url type="homepage">https://github.com/cubicpostcode/CursorSight</url>
   <url type="bugtracker">https://github.com/cubicpostcode/CursorSight/issues</url>
   <categories><category>Utility</category><category>Accessibility</category></categories>

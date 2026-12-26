@@ -18,6 +18,7 @@ using CursorSight.Platform.Linux.AtSpi;
 using CursorSight.Platform.Linux.Audio;
 using CursorSight.Platform.Linux.Speech;
 using CursorSight.Platform.Linux.Voice;
+using CursorSight.Platform.Linux.Wayland;
 using CursorSight.Platform.Linux.X11;
 
 namespace CursorSight.Platform.Linux;
@@ -34,7 +35,11 @@ public static class LinuxPlatform
             ? type.Equals("wayland", StringComparison.OrdinalIgnoreCase)
             : Environment.GetEnvironmentVariable("WAYLAND_DISPLAY") is { Length: > 0 };
 
-    public static async Task<PlatformServices> CreateAsync()
+    /// <param name="ask">
+    /// False only finds out what is possible. Otherwise, on Wayland, the desktop asks the user for permission here, before
+    /// CursorSight's window opens. After the first yes, it does not ask again.
+    /// </param>
+    public static async Task<PlatformServices> CreateAsync(bool ask = true)
     {
         bool wayland = IsWaylandSession();
         X11Connection? x = wayland ? null : X11Connection.TryOpen();
@@ -50,50 +55,59 @@ public static class LinuxPlatform
         }
         SpeechDispatcherOutput? speech = await SpeechDispatcherOutput.TryConnectAsync().ConfigureAwait(false);
         PulseAudioPlayer? audio = PulseAudioPlayer.TryOpen();
-        Portals portals = wayland ? await Portals.DetectAsync().ConfigureAwait(false) : new Portals(0, 0, 0);
+        WaylandAccess? access = null;
+        if (wayland)
+        {
+            access = new WaylandAccess(await Portals.DetectAsync().ConfigureAwait(false), ask);
+            // Without AT-SPI, a password field could not be recognised, so the screen is left alone.
+            if (ask && access.Portals.CanShareScreen && probe != null) await access.AskAsync(probe, speech).ConfigureAwait(false);
+        }
+        WaylandDesktop? shared = access?.Desktop;
 
         return new PlatformServices
         {
             Name = wayland ? "GNU/Linux, Wayland" : x != null ? "GNU/Linux, X11" : "GNU/Linux, no display",
-            Capabilities = Report(wayland, x != null, desktop is { CanShowOverlay: true }, events, probe != null, speech != null, audio != null, portals),
-            Pointer = desktop, Capture = desktop, Input = desktop, Overlay = desktop,
-            Shortcuts = events, Motion = events is { HasRawMotion: true } ? events : null,
+            Capabilities = Report(access, x != null, desktop is { CanShowOverlay: true }, events, probe != null, speech != null, audio != null),
+            Pointer = desktop ?? (IPointer?)shared, Capture = desktop ?? (IScreenCapture?)shared,
+            Input = desktop ?? (shared is { CanControl: true } ? shared : (IInputController?)null), Overlay = desktop,
+            Shortcuts = events ?? (IGlobalShortcuts?)access?.Shortcuts, Motion = events is { HasRawMotion: true } ? events : null,
             Accessibility = probe, Speech = speech, Audio = audio,
             Voice = VoskModel.IsShipped ? new VoskVoiceRecognizer(() => speech is { IsSpeaking: true }, PulseMicrophone.Problem, PulseMicrophone.TryOpen) : null,
             Ollama = new LinuxOllama(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile, Environment.SpecialFolderOption.DoNotVerify))
         };
     }
 
-    internal static CapabilityReport Report(bool wayland, bool x11, bool canShowOverlay, X11Events? events, bool atSpi, bool speech, bool audio, Portals portals)
+    internal static CapabilityReport Report(WaylandAccess? wayland, bool x11, bool canShowOverlay, X11Events? events, bool atSpi, bool speech, bool audio)
     {
-        CapabilityStatus Display(string portal, uint version) =>
-            x11 ? CapabilityStatus.Available
-            : !wayland ? CapabilityStatus.Unavailable("No X11 display was found.")
-            : CapabilityStatus.Unavailable("Wayland does not let apps do this directly. " + (version > 0
-                ? $"Your desktop offers the {portal} portal, which CursorSight does not use yet. An X11 session works today."
-                : $"Your desktop does not offer the {portal} portal. An X11 session works today."));
+        const string NoDisplay = "No X11 display was found.", NoAtSpi = "The AT-SPI accessibility service is not running.";
+        CapabilityStatus Display(Func<WaylandAccess, CapabilityStatus> onWayland) =>
+            x11 ? CapabilityStatus.Available : wayland == null ? CapabilityStatus.Unavailable(NoDisplay)
+            : !atSpi ? CapabilityStatus.Unavailable(NoAtSpi + " Without it, CursorSight cannot recognize password fields, so it does not look at the screen.")
+            : onWayland(wayland);
+        CapabilityStatus screen = Display(w => w.Screen), control = Display(w => w.Control);
+        bool sees = screen.Level != SupportLevel.Unavailable;
 
         return new CapabilityReport(new Dictionary<Capability, CapabilityStatus>
         {
-            [Capability.PointerTracking] = Display("ScreenCast", portals.ScreenCast),
-            [Capability.PointerControl] = Display("RemoteDesktop", portals.RemoteDesktop),
-            [Capability.ScreenCapture] = Display("ScreenCast", portals.ScreenCast),
-            [Capability.KeyboardInput] = Display("RemoteDesktop", portals.RemoteDesktop),
-            [Capability.GlobalShortcuts] = Display("GlobalShortcuts", portals.GlobalShortcuts),
+            [Capability.PointerTracking] = screen,
+            [Capability.PointerControl] = control,
+            [Capability.ScreenCapture] = sees && !x11 ? CapabilityStatus.Limited((screen.Detail + " While a password field has the focus, nothing on the screen is read.").Trim()) : screen,
+            [Capability.KeyboardInput] = control,
+            [Capability.GlobalShortcuts] = x11 ? CapabilityStatus.Available : wayland?.Keys ?? CapabilityStatus.Unavailable(NoDisplay),
             [Capability.Overlay] = x11 && !canShowOverlay ? CapabilityStatus.Unavailable("This desktop has no compositor, so the rulers would cover the screen in black.")
                 : x11 ? CapabilityStatus.Limited("The area around the pointer stays clear, so text recognition never reads the rulers.")
-                : CapabilityStatus.Unavailable(wayland ? "Wayland does not let apps place a window over the whole screen." : "No X11 display was found."),
+                : CapabilityStatus.Unavailable(wayland != null ? "CursorSight cannot draw over the whole screen on Wayland yet." : NoDisplay),
             [Capability.EdgeWrap] = events is { HasRawMotion: true } ? CapabilityStatus.Available
-                : CapabilityStatus.Unavailable(wayland ? "Wayland does not let apps move the pointer." : x11 ? "The X server has no XInput 2." : "No X11 display was found."),
-            [Capability.AccessibleObjects] = !atSpi ? CapabilityStatus.Unavailable("The AT-SPI accessibility service is not running.")
+                : CapabilityStatus.Unavailable(wayland != null ? "Wayland does not tell apps that the pointer is pushed against an edge." : x11 ? "The X server has no XInput 2." : NoDisplay),
+            [Capability.AccessibleObjects] = !atSpi ? CapabilityStatus.Unavailable(NoAtSpi)
                 : x11 ? CapabilityStatus.Available
-                : CapabilityStatus.Unavailable("Wayland does not tell apps where the pointer is. The focused control can still be read."),
-            [Capability.FocusReading] = atSpi ? CapabilityStatus.Available : CapabilityStatus.Unavailable("The AT-SPI accessibility service is not running."),
+                : CapabilityStatus.Unavailable("Wayland does not tell apps which control is under the pointer. CursorSight reads the text there instead, and can still read the focused control."),
+            [Capability.FocusReading] = atSpi ? CapabilityStatus.Available : CapabilityStatus.Unavailable(NoAtSpi),
             [Capability.SpeechOutput] = speech ? CapabilityStatus.Available : CapabilityStatus.Unavailable("Speech Dispatcher is not installed or not running."),
             [Capability.AudioCues] = audio ? CapabilityStatus.Available : CapabilityStatus.Unavailable("No PulseAudio or PipeWire sound server was found."),
-            [Capability.VisionInstall] = x11 ? CapabilityStatus.Available : CapabilityStatus.Unavailable("Vision AI needs to read the screen, which does not work here."),
+            [Capability.VisionInstall] = sees ? CapabilityStatus.Available : CapabilityStatus.Unavailable("Vision AI needs to read the screen, which does not work here."),
             [Capability.VoiceCommands] = !VoskModel.IsShipped ? CapabilityStatus.Unavailable("This copy of CursorSight has no speech recognizer.")
-                : x11 ? CapabilityStatus.Available
+                : x11 || (sees && control.Level != SupportLevel.Unavailable) ? CapabilityStatus.Available
                 : CapabilityStatus.Limited("CursorSight can listen, but commands that use the pointer, the keyboard or the screen do not work here.")
         });
     }

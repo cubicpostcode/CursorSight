@@ -20,12 +20,13 @@ namespace CursorSight.Desktop;
 /// <summary>The only place that chooses an operating system.</summary>
 internal static class PlatformFactory
 {
-    public static PlatformServices Create()
+    /// <param name="ask">False when only the feature list is wanted: then no system asks the user for permission.</param>
+    public static PlatformServices Create(bool ask = true)
     {
 #if WINDOWS
         return Platform.Windows.WindowsPlatform.Create();
 #else
-        if (OperatingSystem.IsLinux()) return Task.Run(Platform.Linux.LinuxPlatform.CreateAsync).GetAwaiter().GetResult();
+        if (OperatingSystem.IsLinux()) return Task.Run(() => Platform.Linux.LinuxPlatform.CreateAsync(ask)).GetAwaiter().GetResult();
         if (OperatingSystem.IsMacOS()) return Platform.MacOS.MacPlatform.Create();
         return new PlatformServices
         {

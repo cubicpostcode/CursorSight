@@ -27,7 +27,7 @@ cp -r "$app/." "$lib/"
 # Only for tracing .NET itself, and it needs a library that current systems do not have.
 rm -f "$lib/libcoreclrtraceptprovider.so"
 ln -s ../lib/cursorsight/CursorSight "$tree/usr/bin/cursorsight"
-cp "$here/cursorsight.desktop" "$tree/usr/share/applications/"
+cp "$here/io.github.cubicpostcode.CursorSight.desktop" "$tree/usr/share/applications/"
 sed "s/@VERSION@/$version/; s/@DATE@/$(date -u +%F)/" "$here/metainfo.xml" > "$tree/usr/share/metainfo/io.github.cubicpostcode.CursorSight.metainfo.xml"
 for size in 16 24 32 48 256; do
   icons=$tree/usr/share/icons/hicolor/${size}x$size/apps; mkdir -p "$icons"
@@ -61,13 +61,14 @@ Section: utils
 Priority: optional
 Homepage: https://github.com/cubicpostcode/CursorSight
 Depends: libc6 (>= 2.28), libgcc-s1, libstdc++6, libatomic1, libicu78 | libicu76 | libicu74 | libicu72 | libicu70 | libicu67 | libicu80 | libicu82, libssl3t64 | libssl3 | libssl1.1, ca-certificates, libfontconfig1, libx11-6, libxext6, libxi6, libxrandr2, libxtst6, libxcursor1, libice6, libsm6, libpulse0, at-spi2-core, speech-dispatcher
-Recommends: speech-dispatcher-espeak-ng, libvulkan1, mesa-vulkan-drivers
+Recommends: speech-dispatcher-espeak-ng, libpipewire-0.3-0t64 | libpipewire-0.3-0, libvulkan1, mesa-vulkan-drivers
 Description: speaks what is under the mouse pointer
  CursorSight helps blind and low-vision people to use the mouse pointer. It
  speaks the name of what is under the pointer, reads text in pictures, and says
  where the pointer is. The computer can also be controlled by voice, offline.
  .
- It needs a desktop that uses X11. On Wayland most functions are not available.
+ It works on X11 and Wayland. On Wayland, the desktop asks for your permission
+ first, and the rulers are not available.
 C
 deb_file=$out/cursorsight_${version/-/\~}_$deb.deb
 rm -f "$deb_file"; dpkg-deb --root-owner-group -Zxz -z6 --build "$tree" "$deb_file" >/dev/null

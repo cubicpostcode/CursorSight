@@ -21,6 +21,9 @@ namespace CursorSight.Platform.Linux;
 /// <summary>Which XDG Desktop Portals this desktop offers. They are the only permitted way to these features on Wayland.</summary>
 internal sealed record Portals(uint ScreenCast, uint RemoteDesktop, uint GlobalShortcuts)
 {
+    /// <summary>Version 2 of the RemoteDesktop portal remembers the answer, so the user is not asked at every start.</summary>
+    public bool CanShareScreen => ScreenCast >= 4 && RemoteDesktop >= 2;
+
     public static async Task<Portals> DetectAsync()
     {
         if (DBusAddress.Session is not { Length: > 0 } address) return new Portals(0, 0, 0);

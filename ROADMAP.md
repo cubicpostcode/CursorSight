@@ -11,10 +11,10 @@ Order: keep what Windows has, then GNU/Linux, then macOS. State and evidence are
 
 ## Before 2.0
 
-- Wayland through the desktop portals, always with the user's consent.
+- Wayland: rulers, and the name of the control under the pointer. Test on KDE and with several screens.
 - macOS: speech, screen capture, accessibility, shortcuts, each behind the system's own permission.
 - Free Software Directory entry. Its rule: on GNU/Linux, a program must be as good as or better than on Windows. So a release
-  with the GNU/Linux packages and a trial with Orca come first, and Wayland should follow: new GNOME versions offer nothing else.
+  with the GNU/Linux packages and a trial with Orca come first.
   Texts for the form, and the state of each point: [Packaging/FreeSoftwareDirectory.html](Packaging/FreeSoftwareDirectory.html).
 
 ## Later

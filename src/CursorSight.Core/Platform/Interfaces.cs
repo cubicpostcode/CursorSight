@@ -123,13 +123,15 @@ public interface IAudioPlayer : IDisposable
 
 public enum GlobalShortcut { Talk, WhatsHere, Pause }
 
-/// <summary>System-wide shortcuts: Control+Alt with Space, Enter and Escape.</summary>
+/// <summary>System-wide shortcuts: Control+Alt with Space, Enter and Escape, unless the system needs other keys.</summary>
 public interface IGlobalShortcuts : IDisposable
 {
     event Action<GlobalShortcut>? Pressed;
 
     /// <summary>The talk shortcut that was actually registered, for example "Control+Alt+Space".</summary>
     string TalkKey { get; }
+    string WhatsHereKey => "Control+Alt+Enter";
+    string PauseKey => "Control+Alt+Escape";
 
     /// <summary>Shortcuts another app already owns, in words. Empty when everything registered.</summary>
     IReadOnlyList<string> Problems { get; }

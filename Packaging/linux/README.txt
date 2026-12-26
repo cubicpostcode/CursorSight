@@ -11,8 +11,10 @@ Then start CursorSight from your applications menu. To remove it again:
   ./install.sh --remove
 
 What it needs
-- A desktop that uses X11. On Wayland, most functions are not available. 
-  Xfce, MATE and Cinnamon normally use X11. New versions of GNOME, as in Ubuntu 25.10 and later, offer only Wayland.
+- A desktop that uses X11, or Wayland with the RemoteDesktop portal version 2 and PipeWire. It is tested with GNOME 50.
+  On Wayland, your desktop asks for permission when CursorSight starts the first time: switch on "Allow Remote Interaction", then
+  press Share. A second question is about the shortcuts: press Add. The rulers, edge wrap and the names of controls under the
+  pointer are not available there. CursorSight reads the text under the pointer instead.
 - glibc 2.28 or newer, so it does not run on Alpine Linux.
 - Speech Dispatcher with a voice, AT-SPI, and PulseAudio or PipeWire. Most desktops have them. Orca uses them too.
 - The libraries ICU, OpenSSL and fontconfig, and on ARM64 also libatomic.

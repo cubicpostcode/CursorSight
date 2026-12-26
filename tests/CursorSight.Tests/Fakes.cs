@@ -59,7 +59,7 @@ internal sealed class DrawnCapture : IScreenCapture
         using var canvas = new SKCanvas(b);
         using var blue = new SKPaint { Color = SKColors.Blue, IsAntialias = true };
         using var black = new SKPaint { Color = SKColors.Black, IsAntialias = true };
-        using var font = new SKFont(SKTypeface.Default, 40);
+        using var font = new SKFont(TestFont.Typeface, 40);
         canvas.Clear(SKColors.White);
         canvas.DrawCircle(region.Width / 2f, region.Height / 2f, 90, blue);
         canvas.DrawText("Save changes", 60, 80, font, black);
@@ -115,4 +115,10 @@ internal sealed class FakeInput : IInputController
     public bool Click(PointerButton button, int clicks) { Log.Add($"{button}x{clicks}"); return true; }
     public bool PressKey(string keyId, int count) { Log.Add($"{keyId}x{count}"); return true; }
     public ForegroundWindow GetForegroundWindow() => Window;
+}
+
+/// <summary>A font with letters. On some GNU/Linux systems the default one has none, and the tests would draw blank pictures.</summary>
+internal static class TestFont
+{
+    public static readonly SKTypeface Typeface = SKFontManager.Default.MatchCharacter('S') ?? SKTypeface.Default;
 }

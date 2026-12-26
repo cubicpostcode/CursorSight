@@ -13,7 +13,7 @@ base=$HOME/.local; lib=$base/lib/cursorsight; data=${XDG_DATA_HOME:-$base/share}
 remove() {
   # Only a folder that really holds CursorSight.
   if [ -f "$lib/CursorSight" ]; then rm -rf "$lib"; fi
-  rm -f "$base/bin/cursorsight" "$data/applications/cursorsight.desktop"
+  rm -f "$base/bin/cursorsight" "$data/applications/io.github.cubicpostcode.CursorSight.desktop"
   for size in 16 24 32 48 256; do rm -f "$data/icons/hicolor/${size}x$size/apps/cursorsight.png"; done
 }
 
@@ -35,7 +35,7 @@ mkdir -p "$base/lib" "$base/bin" "$data/applications"
 cp -r "$here/files/lib/cursorsight" "$lib"
 cp -r "$here/files/share/doc/cursorsight" "$lib/doc"
 ln -s "$lib/CursorSight" "$base/bin/cursorsight"
-sed "s|^Exec=.*|Exec=\"$lib/CursorSight\"|" "$here/files/share/applications/cursorsight.desktop" > "$data/applications/cursorsight.desktop"
+sed "s|^Exec=.*|Exec=\"$lib/CursorSight\"|" "$here/files/share/applications/io.github.cubicpostcode.CursorSight.desktop" > "$data/applications/io.github.cubicpostcode.CursorSight.desktop"
 for size in 16 24 32 48 256; do
   mkdir -p "$data/icons/hicolor/${size}x$size/apps"
   cp "$here/files/share/icons/hicolor/${size}x$size/apps/cursorsight.png" "$data/icons/hicolor/${size}x$size/apps/"

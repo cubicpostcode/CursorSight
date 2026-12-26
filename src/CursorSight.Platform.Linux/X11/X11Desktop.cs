@@ -25,7 +25,7 @@ namespace CursorSight.Platform.Linux.X11;
 /// <summary>Pointer, screens, screen capture, clicks, keys and overlay placement on an X11 session.</summary>
 internal sealed unsafe class X11Desktop(X11Connection x) : IPointer, IScreenCapture, IInputController, IOverlayHost, IDisposable
 {
-    private static readonly Dictionary<string, (uint Keysym, bool Shift)> Keys = new()
+    internal static readonly Dictionary<string, (uint Keysym, bool Shift)> Keys = new()
     {
         ["tab"] = (0xFF09, false), ["shift tab"] = (0xFF09, true), ["enter"] = (0xFF0D, false), ["escape"] = (0xFF1B, false),
         ["space"] = (0x20, false), ["page up"] = (0xFF55, false), ["page down"] = (0xFF56, false), ["end"] = (0xFF57, false),

@@ -25,7 +25,7 @@ public sealed class OcrTests
     {
         var bitmap = new SKBitmap(420, 200, SKColorType.Bgra8888, SKAlphaType.Opaque);
         using var canvas = new SKCanvas(bitmap);
-        using var font = new SKFont(SKTypeface.Default, 30);
+        using var font = new SKFont(TestFont.Typeface, 30);
         using var ink = new SKPaint { Color = SKColors.Black, IsAntialias = true };
         canvas.Clear(SKColors.White);
         canvas.DrawText("Save changes", 40, 60, font, ink);

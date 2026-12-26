@@ -30,4 +30,5 @@ window.add(box)
 window.set_default_size(400, 360)
 window.show_all()
 window.move(100, 100)
+if "--fullscreen" in sys.argv: window.fullscreen()  # On Wayland, a test cannot know where a window is.
 Gtk.main()

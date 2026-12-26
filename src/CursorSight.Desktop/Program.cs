@@ -73,7 +73,7 @@ internal static class Program
 
     private static int PrintStatus()
     {
-        using PlatformServices platform = PlatformFactory.Create();
+        using PlatformServices platform = PlatformFactory.Create(ask: false);
         Console.WriteLine($"CursorSight {Version} on {platform.Name}");
         foreach ((Capability c, CapabilityStatus s) in platform.Capabilities.All)
         {

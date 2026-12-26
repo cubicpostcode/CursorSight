@@ -21,7 +21,7 @@ namespace CursorSight.Desktop.ViewModels;
 
 internal static class HelpTexts
 {
-    public static string QuickStart(string talkKey) => $"""
+    public static string QuickStart(string talkKey, string hereKey, string pauseKey) => $"""
         CursorSight tells you what is under the mouse pointer and where the pointer is.
 
         Move the pointer and let it rest. CursorSight says the position, then what is there.
@@ -30,7 +30,7 @@ internal static class HelpTexts
 
         Ticks sound as the pointer crosses the grid: left and right follow X, and the pitch rises with Y.
 
-        In any app, press Control+Alt+Enter to hear what is here, and twice quickly to hear where you are. Press Control+Alt+Escape to pause.
+        In any app, press {hereKey} to hear what is here, and twice quickly to hear where you are. Press {pauseKey} to pause.
 
         To use your voice, choose Voice, Microphone, Push to Talk. Then press {talkKey}, wait for the sound, and say "what can I say".
 
@@ -39,11 +39,11 @@ internal static class HelpTexts
         If something does not work, Help, Feature Status says what this computer supports and why.
         """;
 
-    public static string Shortcuts(string talkKey) => $"""
+    public static string Shortcuts(string talkKey, string hereKey, string pauseKey) => $"""
         In any app:
         {talkKey}: talk, when the microphone is on
-        Control+Alt+Enter: what's here, with a description if it is a picture. Twice quickly: where am I
-        Control+Alt+Escape: pause or resume
+        {hereKey}: what's here, with a description if it is a picture. Twice quickly: where am I
+        {pauseKey}: pause or resume
 
         In the CursorSight window:
         F10 or Alt: menu bar
