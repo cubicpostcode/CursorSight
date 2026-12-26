@@ -73,6 +73,8 @@ try {
     if ($front -or -not $env:CI) { Check 'window is in front' $front }
     else { 'SKIP  focus and keyboard: this test machine keeps another window in front' }
     if ($front) { Check 'Status has the focus' (Until { (Focused) -eq 'Status' }) (Focused) }
+    # Asked for too early, as on a slow machine, a window has no controls yet and keeps that empty answer. So ask again.
+    [void](Until { $script:root = [Windows.Automation.AutomationElement]::FromHandle($main); $null -ne $script:root.FindFirst('Descendants', (New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, 'Under pointer'))) } 20)
     $names = $root.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.ControlType.ProgrammaticName.Replace('ControlType.', '') + ':' + $_.Current.Name }
     foreach ($n in 'MenuItem:File', 'MenuItem:Rulers', 'MenuItem:Vision', 'MenuItem:Voice', 'MenuItem:Settings', 'MenuItem:Help', 'Edit:Status', 'Edit:Position', 'Edit:Under pointer') { Check $n ($names -contains $n) }
     function Value($name) {
