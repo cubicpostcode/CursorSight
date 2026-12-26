@@ -31,7 +31,7 @@ public static class WindowsPlatform
         if (!voice) report[Capability.VoiceCommands] = CapabilityStatus.Unavailable("No Windows speech recognizer is installed.");
 
         var ollama = new WindowsOllama();
-        if (ollama.Package == null) report[Capability.VisionInstall] = CapabilityStatus.Limited("The Store version cannot install Ollama itself. It opens the download page, and does the rest after that.");
+        if (ollama.Package == null) report[Capability.VisionInstall] = CapabilityStatus.Limited("On Windows 10, the Store version cannot install Ollama itself. It opens the download page, and does the rest after that.");
 
         return new PlatformServices
         {

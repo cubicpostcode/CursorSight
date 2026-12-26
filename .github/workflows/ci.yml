@@ -87,3 +87,22 @@ jobs:
         env:
           CURSORSIGHT_REAL_INSTALL: 'yes'
         run: ./tests/CursorSight.Tests/bin/Release/${{ matrix.tfm }}/CursorSight.Tests -method '*Real_installation*' -showliveoutput
+
+  # The Store package, installed as a package, with the same real installation.
+  store-package:
+    if: contains(github.event.head_commit.message, '[real install]')
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Build the package
+        shell: powershell
+        run: ./Packaging/build-msix.ps1
+      - name: Install it and press OK
+        shell: powershell
+        run: ./tests/windows/package-check.ps1 -Layout "$PWD/Packaging/out/layout"

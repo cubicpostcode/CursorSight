@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Builds the CursorSight MSIX package from a fresh self-contained publish.
+  Builds the CursorSight 2.0 MSIX package from a fresh self-contained publish.
 
 .EXAMPLE
   # Local test package (install with -Register; needs Windows Developer Mode):
@@ -17,7 +17,7 @@ param(
     [string]$IdentityName = "CursorSight.LocalTest",
     [string]$Publisher = "CN=CursorSight Local Test",
     [string]$PublisherDisplayName = "CursorSight",
-    [string]$Version = "1.0.0.0",
+    [string]$Version = "2.0.0.0",
     [switch]$Register
 )
 $ErrorActionPreference = "Stop"
@@ -33,13 +33,13 @@ if (-not $SdkBin) {
 }
 $makeappx = Join-Path $SdkBin "makeappx.exe"
 $makepri = Join-Path $SdkBin "makepri.exe"
-if ($Version -notmatch '^\d+\.\d+\.\d+\.0$') { throw "Version must have four parts ending in .0, for example 1.0.0.0 (a Store rule)." }
+if ($Version -notmatch '^\d+\.\d+\.\d+\.0$') { throw "Version must have four parts ending in .0, for example 2.0.0.0 (a Store rule)." }
 
 Write-Host "1/4 Publishing (self-contained win-x64)..."
 # Start from an empty folder so files from an older build can never end up in the package.
 $publish = Join-Path $out "publish"
 if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
-dotnet publish (Join-Path $root "legacy\CursorSight.Wpf\CursorSight.csproj") -c Release -r win-x64 --self-contained true -o (Join-Path $out "publish") | Out-Host
+dotnet publish (Join-Path $root "src\CursorSight.Desktop\CursorSight.Desktop.csproj") -c Release -f net11.0-windows -r win-x64 --self-contained true -o (Join-Path $out "publish") | Out-Host
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed." }
 
 Write-Host "2/4 Building the package layout..."
@@ -60,7 +60,7 @@ $deps = Get-Content (Join-Path $layout "CursorSight.deps.json") -Raw | ConvertFr
 foreach ($lib in $deps.libraries.PSObject.Properties.Name) {
     $id, $ver = $lib -split '/', 2
     $id = $id -replace '^runtimepack\.', ''
-    if ($id -eq 'CursorSight') { continue }
+    if ($id -like 'CursorSight*') { continue }
     if ($noticeText -notmatch [regex]::Escape("$id $ver")) { throw "THIRD-PARTY-NOTICES.txt does not cover $id $ver. Run: python make_notices.py" }
 }
 Copy-Item $notices (Join-Path $layout "THIRD-PARTY-NOTICES.txt")

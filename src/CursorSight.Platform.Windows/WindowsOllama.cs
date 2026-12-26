@@ -29,14 +29,21 @@ internal sealed class WindowsOllama : IOllamaProgram
     private const string ModelsVariable = "OLLAMA_MODELS";
 
     /// <summary>
-    /// The files of a program started by a Store app can land in that app's private folder, where nothing else finds them.
+    /// The files of a program started by a Store app land in that app's private folder, where nothing else finds them.
+    /// Windows 11 lets a package name exceptions, and Packaging/Package.appxmanifest does that for Ollama.
     /// </summary>
-    private static readonly bool IsPackaged = Win32.HasPackageIdentity();
+    private static readonly bool CanInstall = !Win32.HasPackageIdentity() || (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000) && ManifestAllowsOllama());
 
     private static string DefaultFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Ollama");
 
-    public OllamaPackage? Package => IsPackaged ? null
+    public OllamaPackage? Package => !CanInstall ? null
         : new(new Uri(OllamaPackage.Release + "OllamaSetup.exe"), 2109369192, "c9863bd8abebee1edc956b10513ee80e553e8a9e23c23b3b2ba342e9d4ffcd66", InstalledGb: 5);
+
+    private static bool ManifestAllowsOllama()
+    {
+        try { return File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "AppxManifest.xml")).Contains(@"$(KnownFolder:LocalAppData)\Programs\Ollama<", StringComparison.Ordinal); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
 
     public bool CanUpdate => Package != null;
     public bool CanChooseFolder => true;

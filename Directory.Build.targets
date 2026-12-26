@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup Condition="'$(IsCursorSight2)' == 'true'"> <!-- Not for legacy/. -->
+    <!-- Here and not in the .props file, because the target framework of a project is only known now. The Windows desktop
+         framework does not exist for other systems, and asking for it there stops a self-contained publish. -->
+    <RuntimeIdentifiers Condition="$(TargetFramework.EndsWith('-windows'))">win-x64;win-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifiers Condition="!$(TargetFramework.EndsWith('-windows'))">win-x64;win-arm64;linux-x64;linux-arm64;osx-x64;osx-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+</Project>

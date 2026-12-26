@@ -207,7 +207,7 @@ public sealed class VisionSetupTests : IDisposable, IVisionSetupHost, IOllamaPro
         _installerStartsIt = false;
         await _setup.WelcomeAsync();
         string question = Assert.Single(_asked);
-        foreach (string s in new[] { "Welcome", "/usual/program", "/usual/models", "3.3 gigabytes", AppSettingsModels.Recommended }) Assert.Contains(s, question, StringComparison.Ordinal);
+        foreach (string s in new[] { "Welcome", "/usual/program", "/usual/models", AppSettingsModels.DownloadSize(OllamaVisionService.RecommendedModel())!, OllamaVisionService.RecommendedModel() }) Assert.Contains(s, question, StringComparison.Ordinal);
         foreach (string s in new[] { "Step 1 of 2: downloading Ollama", "Installing Ollama", "Step 2 of 2", "Download finished", "is ready", "A red square" }) Hear(s);
         Assert.Contains("continued", _web.Requests);
         Assert.False(File.Exists(_installed));

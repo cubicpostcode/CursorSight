@@ -5,6 +5,7 @@ Run after a publish whenever a package or the .NET version changes:
 It reads out/publish/CursorSight.deps.json for the versions, and the NuGet cache (NUGET_PACKAGES or
 ~/.nuget/packages) for the texts. build-msix.ps1 refuses to package if the notices name other versions.
 """
+import html
 import json
 import os
 import re
@@ -15,33 +16,47 @@ DEPS = os.path.join(HERE, "out", "publish", "CursorSight.deps.json")
 OUT = os.path.join(HERE, "THIRD-PARTY-NOTICES.txt")
 CACHE = os.environ.get("NUGET_PACKAGES") or os.path.join(os.path.expanduser("~"), ".nuget", "packages")
 
-# (package id as in deps.json, what it is, licence, extra notes). Order = order in the file.
-COMPONENTS = [
-    ("runtimepack.Microsoft.NETCore.App.Runtime.win-x64", ".NET runtime (bundled, self-contained)", None, ""),
-    ("runtimepack.Microsoft.WindowsDesktop.App.Runtime.win-x64", "WPF and Windows Forms (bundled)", None, ""),
-    ("System.Speech", "Speech synthesis and recognition", None, ""),
-    ("RapidOcrNet", "Text recognition (OCR)", "Apache-2.0",
-     "RapidOcrNet is based on source code from the RapidOCR project (Apache-2.0, https://github.com/RapidAI/RapidOCR) "
-     "and uses parts of the PdfPig project (Apache-2.0, https://github.com/UglyToad/PdfPig).\n"
-     "The bundled OCR models (models/v5: ch_PP-OCRv5_mobile_det.onnx, ch_PP-LCNet_x0_25_textline_ori_cls_mobile.onnx, "
-     "latin_PP-OCRv5_rec_mobile_infer.onnx, ppocrv5_latin_dict.txt) are from the PaddleOCR project "
-     "(Apache-2.0, https://github.com/PaddlePaddle/PaddleOCR)."),
-    ("Microsoft.ML.OnnxRuntime", "ONNX Runtime (runs the OCR models)", None, ""),
-    ("Microsoft.ML.OnnxRuntime.Managed", "ONNX Runtime .NET bindings", None, ""),
-    ("SkiaSharp", "Image processing", None, ""),
-    ("SkiaSharp.NativeAssets.Win32", "Skia native library for Windows", None, ""),
-    ("Clipper2", "Polygon clipping (used by the OCR)", None, ""),
-    ("System.Numerics.Tensors", "Tensor types (used by ONNX Runtime)", None, ""),
-]
+# Everything in deps.json is listed. This adds what a package is, and what its files do not say themselves.
+ABOUT = {
+    "Microsoft.NETCore.App.Runtime.win-x64": ".NET runtime (bundled, self-contained)",
+    "Microsoft.WindowsDesktop.App.Runtime.win-x64": "Windows desktop parts of .NET (bundled)",
+    "Avalonia": "User interface",
+    "Avalonia.Angle.Windows.Natives": "ANGLE, graphics for the user interface",
+    "CommunityToolkit.Mvvm": "Helpers for the user interface",
+    "Clipper2": "Polygon clipping (used by the OCR)",
+    "HarfBuzzSharp": "Text layout",
+    "Microsoft.ML.OnnxRuntime": "ONNX Runtime (runs the OCR models)",
+    "RapidOcrNet": "Text recognition (OCR)",
+    "SkiaSharp": "Image processing",
+    "System.Speech": "Speech synthesis and recognition",
+}
+NOTES = {
+    "RapidOcrNet":
+        "RapidOcrNet is based on source code from the RapidOCR project (Apache-2.0, https://github.com/RapidAI/RapidOCR) "
+        "and uses parts of the PdfPig project (Apache-2.0, https://github.com/UglyToad/PdfPig).\n"
+        "The bundled OCR models (models/v5: ch_PP-OCRv5_mobile_det.onnx, ch_PP-LCNet_x0_25_textline_ori_cls_mobile.onnx, "
+        "latin_PP-OCRv5_rec_mobile_infer.onnx, ppocrv5_latin_dict.txt) are from the PaddleOCR project "
+        "(Apache-2.0, https://github.com/PaddlePaddle/PaddleOCR).",
+}
+MIT = """Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."""
 
 
-def versions():
+def components():
     deps = json.load(open(DEPS, encoding="utf-8"))
-    found = {}
-    for key in deps.get("libraries", {}):
-        name, _, ver = key.partition("/")
-        found[name.lower()] = (name, ver)
-    return found
+    pairs = [key.partition("/")[::2] for key in deps.get("libraries", {})]
+    return [(name.replace("runtimepack.", ""), ver) for name, ver in pairs if not name.startswith("CursorSight")]
+
+
+def nuspec(folder, tag):
+    for name in os.listdir(folder):
+        if name.endswith(".nuspec"):
+            m = re.search(f"<{tag}[^>]*>(.*?)</{tag}>", open(os.path.join(folder, name), encoding="utf-8-sig").read(), re.S)
+            return html.unescape(m.group(1).strip()) if m else ""
+    return ""
 
 
 def cache_dir(package_id, version):
@@ -71,32 +86,39 @@ def apache_text():
 
 
 def main():
-    found = versions()
     out = ["CursorSight third-party notices", "=" * 31, "",
            "CursorSight includes the following third-party software. Each is used under the licence shown below.",
            "This file is generated from the licence files of the exact versions in this package.", ""]
     index = []
     sections = []
-    for pid, what, licence, notes in COMPONENTS:
-        if pid.lower() not in found:
-            sys.exit(f"{pid} is not in the published dependencies; update COMPONENTS.")
-        name, ver = found[pid.lower()]
-        shown = name.replace("runtimepack.", "")
-        index.append(f"- {shown} {ver}: {what}")
-        sec = ["", "-" * 100, f"{shown} {ver}  ({what})", "-" * 100, ""]
-        if notes:
-            sec += [notes, ""]
-        texts = read_texts(cache_dir(pid, ver))
-        if licence == "Apache-2.0" and not texts:
-            texts = [("Apache License 2.0", apache_text())]
-        if not texts:
-            sys.exit(f"No licence file found for {shown} {ver}.")
+    shown_texts = {}
+    for name, ver in components():
+        folder = cache_dir(name, ver)
+        licence = nuspec(folder, "license")
+        texts = read_texts(folder)
+        # Some packages only name their licence. MIT asks for the full text with the copyright line.
+        if not any(re.match(r"(?i)licen", f) for f, _ in texts):
+            if licence == "MIT":
+                texts.insert(0, ("MIT License", f"{nuspec(folder, 'copyright') or nuspec(folder, 'authors')}\n\n{MIT}"))
+            elif licence == "Apache-2.0":
+                texts.insert(0, ("Apache License 2.0", apache_text()))
+            else:
+                sys.exit(f"No licence text for {name} {ver} ({licence}).")
+        title = f"{name} {ver}" + (f": {ABOUT[name]}" if name in ABOUT else "")
+        index.append(f"- {title}")
+        sec = ["", "-" * 100, title, "-" * 100, ""]
+        if name in NOTES:
+            sec += [NOTES[name], ""]
         for fname, text in texts:
-            sec += [f"[{fname}]", "", text, ""]
+            if text in shown_texts:
+                sec += [f"[{fname}] The same text as for {shown_texts[text]}, above.", ""]
+            else:
+                shown_texts[text] = f"{name} {ver}"
+                sec += [f"[{fname}]", "", text, ""]
         sections += sec
     out += ["Components:", *index, *sections]
     open(OUT, "w", encoding="utf-8", newline="\r\n").write("\n".join(out) + "\n")
-    print(f"Wrote {OUT} ({os.path.getsize(OUT) // 1024} KB, {len(COMPONENTS)} components)")
+    print(f"Wrote {OUT} ({os.path.getsize(OUT) // 1024} KB, {len(index)} components)")
 
 
 if __name__ == "__main__":
