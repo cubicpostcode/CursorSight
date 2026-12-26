@@ -1,4 +1,8 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="RuntimeIdentifier">
+  <!-- "dotnet publish -r linux-x64" restores this project too, although it is not used there. It must not become part of the lock file. -->
+  <PropertyGroup Condition="!$(RuntimeIdentifier.StartsWith('win-'))">
+    <RuntimeIdentifier />
+  </PropertyGroup>
   <PropertyGroup>
     <TargetFramework>net11.0-windows</TargetFramework>
     <!-- Only for the managed UI Automation client; no WPF UI is used. -->
