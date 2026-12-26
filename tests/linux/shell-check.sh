@@ -46,7 +46,8 @@ def there(w):
     return any(r.removeprefix('push ') == role and n == name and text in t for r, n, _, t, _ in found)
 missing = [w for w in sys.argv[2:] if not there(w)]
 missing += [f'{n} is read with an underscore' for _, n, *_ in found if '_' in (n or '')]
-if sys.argv[1] not in focused or missing: sys.exit(f'Expected focus on {sys.argv[1]!r}, found {focused}. Missing: {missing}. Texts: {[(n, t) for _, n, _, t, _ in found if t]}. Buttons: {[(r, n, h) for r, n, _, _, h in found if 'button' in r]}')
+texts, buttons = [(n, t) for _, n, _, t, _ in found if t], [(r, n, h) for r, n, _, _, h in found if 'button' in r]
+if sys.argv[1] not in focused or missing: sys.exit(f'Expected focus on {sys.argv[1]!r}, found {focused}. Missing: {missing}. Texts: {texts}. Buttons: {buttons}')
 P
 # A new process for every try: the AT-SPI library remembers old states.
 look() {
@@ -114,6 +115,7 @@ rm "$XDG_CONFIG_HOME/CursorSight/settings.json"
 if command -v ollama >/dev/null || curl -s -m 2 http://localhost:11434 >/dev/null; then echo 'SKIP  first start: this computer has a real Ollama'
 else
   ./CursorSight & app=$!
+  for _ in $(seq 75); do xdotool search --name '^Set Up Vision AI$' >/dev/null 2>&1 && break; sleep 0.2; done
   look 'OK, Install' button:Cancel
   keyboard 'Set Up Vision AI'
   [ -z "${2:-}" ] || sleep 1

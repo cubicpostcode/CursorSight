@@ -23,7 +23,7 @@ su person -c 'cursorsight --version'
 su person -c 'cursorsight --status' > /tmp/status; grep -q '^Voice commands: ' /tmp/status; ! grep -q 'no speech recognizer' /tmp/status; ok 'starts, and finds its speech recognizer'
 
 # 2. Used on a real (virtual) desktop, from its installed place.
-apt-get install -yq xvfb xauth openbox picom espeak-ng pulseaudio pulseaudio-utils xdotool x11-utils imagemagick python3-gi gir1.2-gtk-3.0 gir1.2-atspi-2.0 curl procps dbus-x11 >/tmp/apt.log 2>&1 || { tail -20 /tmp/apt.log; exit 1; }
+apt-get install -yq xvfb xauth openbox picom espeak-ng pulseaudio pulseaudio-utils xdotool x11-utils imagemagick python3-gi gir1.2-gtk-3.0 gir1.2-atspi-2.0 curl procps dbus-x11 xz-utils >/tmp/apt.log 2>&1 || { tail -20 /tmp/apt.log; exit 1; }
 su person -c "timeout 150 '$tests/run-integration.sh' '$tests/shell-check.sh' /usr/lib/cursorsight" > /tmp/shell.log 2>&1 || { tail -30 /tmp/shell.log; exit 1; }
 grep -q 'Shell check passed' /tmp/shell.log; ok 'window, keyboard and first start'
 

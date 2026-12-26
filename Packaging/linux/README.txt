@@ -11,10 +11,11 @@ Then start CursorSight from your applications menu. To remove it again:
   ./install.sh --remove
 
 What it needs
-- A desktop that uses X11. On Wayland, most functions are not available. Many login screens let you choose X11 or Xorg.
+- A desktop that uses X11. On Wayland, most functions are not available. 
+  Xfce, MATE and Cinnamon normally use X11. New versions of GNOME, as in Ubuntu 25.10 and later, offer only Wayland.
 - glibc 2.28 or newer, so it does not run on Alpine Linux.
 - Speech Dispatcher with a voice, AT-SPI, and PulseAudio or PipeWire. Most desktops have them. Orca uses them too.
-- The libraries ICU, OpenSSL and fontconfig.
+- The libraries ICU, OpenSSL and fontconfig, and on ARM64 also libatomic.
 - For the rulers on the screen: a desktop with a compositor.
 
 On Debian, Ubuntu and their relatives, the .deb package is easier: it brings everything it needs.
