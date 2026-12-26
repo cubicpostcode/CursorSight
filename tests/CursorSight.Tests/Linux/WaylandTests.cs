@@ -146,6 +146,13 @@ public sealed class WaylandIntegrationTests : IAsyncLifetime
 
 public sealed class WaylandRuleTests
 {
+    [Theory]
+    [InlineData(0u, false, true)]
+    [InlineData(1u, false, false)]
+    [InlineData(2u, false, false)]
+    [InlineData(21845u, true, true)] // GNOME 48
+    public void Shortcuts_that_were_bound_count_whatever_the_code_says(uint code, bool listed, bool accepted) => Assert.Equal(accepted, PortalSession.Accepted(code, listed));
+
     [Fact]
     public void Scaled_screens_keep_their_pixels_and_never_overlap()
     {

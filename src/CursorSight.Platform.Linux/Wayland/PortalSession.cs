@@ -202,7 +202,9 @@ internal sealed class PortalSession : IDisposable
             static (Message m, object? _) =>
             {
                 Reader r = m.GetBodyReader();
-                return r.ReadUInt32() == 0 ? r.ReadDictionaryOfStringToVariantValue() : null;
+                uint code = r.ReadUInt32();
+                Dictionary<string, VariantValue> results = r.ReadDictionaryOfStringToVariantValue();
+                return Accepted(code, results.ContainsKey("shortcuts")) ? results : null;
             },
             (Notification<Dictionary<string, VariantValue>?> n) =>
             {
@@ -223,6 +225,9 @@ internal sealed class PortalSession : IDisposable
             return null;
         }
     }
+
+    /// <summary>GNOME 48 forgets to set the code after it bound shortcuts, so it can be any number. It lists shortcuts only when it bound them.</summary>
+    internal static bool Accepted(uint code, bool listsShortcuts) => code == 0 || listsShortcuts;
 
     private static Task CallAsync(DBusConnection bus, string iface, string member, string signature, WriteBody body) =>
         bus.CallMethodAsync(Message(bus, iface, member, signature, body));
