@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="RapidOcrNet" />
+    <PackageReference Include="SkiaSharp" />
+    <!-- Avalonia.Skia brings its own libSkiaSharp for Linux; two copies of the same file must not both ship. -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" ExcludeAssets="all" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+  </ItemGroup>
+</Project>
