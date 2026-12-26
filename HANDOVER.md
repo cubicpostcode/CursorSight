@@ -42,6 +42,8 @@ again from a new process. After changing packages, run `dotnet restore --force-e
 Vision installation: `VisionSetup` (steps and the question), `IOllamaProgram` (one class for each system), `VerifiedDownload`. For a newer Ollama,
 change `OllamaPackage.Release`, and the sizes and SHA-256 sums in `WindowsOllama` and `LinuxOllama`. Then push a commit with `[real install]` in its
 message: CI installs everything for real on empty Windows and Linux machines, and once more from the installed Store package. Never set `CURSORSIGHT_REAL_INSTALL` on a computer somebody uses.
+On GNU/Linux, `LinuxOllama.IsNonfree` leaves out NVIDIA's folders. The real installation fails if a newer Ollama brings such files under other known names;
+look through the list of files it prints.
 
 GNU/Linux packages: `Packaging/linux/build.sh`. With `[package]` in the commit message, or when started by hand, CI builds them for x64 and ARM64 and
 installs them in empty Debian and Ubuntu containers (`tests/linux/package-check.sh`). They can be downloaded from that run for two weeks.

@@ -78,6 +78,8 @@ T = an automated test covers it on that system. B = built, not checked there by 
 - GNU/Linux packages: installed in empty containers in CI on 2026-12-26, x64 and ARM64: Debian 12 and 13, Ubuntu 22.04, 24.04 and 26.04. Both the .deb and the archive
   install, start, find the speech recognizer and are removed completely. The window was used by keyboard on a virtual desktop. Not tried: a real
   desktop, a software center, Fedora, Arch or openSUSE, and speaking a command to the installed package.
+- GNU/Linux: Ollama is installed without NVIDIA's nonfree CUDA files. Checked with the real Ollama on Ubuntu x64 in CI, 2026-12-26, without a graphics card.
+  Not tried: a real NVIDIA, AMD or Intel card through Vulkan. On ARM64, NVIDIA cards are not used at all.
 - CursorSight installs one tested Ollama version. On GNU/Linux it stays at that version, because nothing updates it there.
 - The owner found that resting on a photo gave no description (vision AI was off, and nothing said so). Fixed on 2026-12-26 and
   tried with a drawn face with a hat and the real `qwen3-vl:4b-instruct`. Not yet tried on photos in a real browser.

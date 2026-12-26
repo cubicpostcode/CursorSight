@@ -16,6 +16,7 @@ What it needs
 - glibc 2.28 or newer, so it does not run on Alpine Linux.
 - Speech Dispatcher with a voice, AT-SPI, and PulseAudio or PipeWire. Most desktops have them. Orca uses them too.
 - The libraries ICU, OpenSSL and fontconfig, and on ARM64 also libatomic.
+- For faster picture descriptions with a graphics card: its Vulkan driver, and the Vulkan loader (libvulkan).
 - For the rulers on the screen: a desktop with a compositor.
 
 On Debian, Ubuntu and their relatives, the .deb package is easier: it brings everything it needs.

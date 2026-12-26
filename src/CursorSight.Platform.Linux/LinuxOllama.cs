@@ -35,8 +35,8 @@ internal sealed class LinuxOllama(string home) : IOllamaProgram
 
     public OllamaPackage? Package => RuntimeInformation.OSArchitecture switch
     {
-        Architecture.X64 => new(new Uri(OllamaPackage.Release + "ollama-linux-amd64.tar.zst"), 1757318934, "af4d3fd9162092b20626fcf1c28903d45fffe4b32a58a10343121467122a802d", InstalledGb: 5),
-        Architecture.Arm64 => new(new Uri(OllamaPackage.Release + "ollama-linux-arm64.tar.zst"), 1822722683, "9be76f2e6c315b9d60b4a4bdcf6620e91bb742ab238f0daffb71a4c8e110aaaa", InstalledGb: 5),
+        Architecture.X64 => new(new Uri(OllamaPackage.Release + "ollama-linux-amd64.tar.zst"), 1757318934, "af4d3fd9162092b20626fcf1c28903d45fffe4b32a58a10343121467122a802d", InstalledGb: 0.5),
+        Architecture.Arm64 => new(new Uri(OllamaPackage.Release + "ollama-linux-arm64.tar.zst"), 1822722683, "9be76f2e6c315b9d60b4a4bdcf6620e91bb742ab238f0daffb71a4c8e110aaaa", InstalledGb: 0.5),
         _ => null
     };
 
