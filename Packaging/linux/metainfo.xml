@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (C) 2026 Cubic Postcode -->
+<component type="desktop-application">
+  <id>io.github.cubicpostcode.CursorSight</id>
+  <metadata_license>FSFAP</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>CursorSight</name>
+  <summary>Speaks what is under the mouse pointer</summary>
+  <developer id="io.github.cubicpostcode"><name>Cubic Postcode</name></developer>
+  <description>
+    <p>CursorSight helps blind and low-vision people to use the mouse pointer and to understand what is on the screen.</p>
+    <ul>
+      <li>Speaks the button or link under the pointer, text in pictures, and colors</li>
+      <li>Says where the pointer is, in percent for each screen</li>
+      <li>High-contrast rulers and a crosshair</li>
+      <li>Voice commands such as "click" or "go to x 30 y 70", offline</li>
+      <li>Describes pictures with a model on your own computer, if you want it</li>
+    </ul>
+    <p>It needs a desktop that uses X11. On Wayland, most functions are not available.</p>
+  </description>
+  <launchable type="desktop-id">cursorsight.desktop</launchable>
+  <url type="homepage">https://github.com/cubicpostcode/CursorSight</url>
+  <url type="bugtracker">https://github.com/cubicpostcode/CursorSight/issues</url>
+  <categories><category>Utility</category><category>Accessibility</category></categories>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="@VERSION@" date="@DATE@"/></releases>
+</component>

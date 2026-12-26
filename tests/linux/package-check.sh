@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Copyright (C) 2026 Cubic Postcode
+# Part of CursorSight. Free software under the GNU General Public License, version 3 or (at your option) any later version.
+# There is no warranty. See the LICENSE file, or <https://www.gnu.org/licenses/>.
+# Installs a finished package on an empty system, as root in a container, and checks that it is complete and leaves nothing behind.
+#   usage: package-check.sh <folder with the packages> <folder tests/linux>
+set -euo pipefail
+packages=$1; tests=$2; export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
+[ "$(id -u)" = 0 ] && [ -n "${CONTAINER:-}" ] || { echo 'Only for a throwaway container: set CONTAINER=1.'; exit 1; }
+. /etc/os-release; echo "== $PRETTY_NAME, $(dpkg --print-architecture)"
+ok() { echo "ok    $1"; }
+complete() { # Every library is there, apart from those of the package itself.
+  local missing; missing=$(find "$1" -name '*.so' -o -name CursorSight | xargs ldd 2>/dev/null | grep 'not found' | sort -u || true)
+  [ -z "$missing" ] || { echo "FAIL  libraries: $missing"; exit 1; }
+}
+useradd -m person
+apt-get update -q >/dev/null
+
+# 1. The .deb, alone: what it needs must come by itself.
+apt-get install -yq "$packages"/cursorsight_*_"$(dpkg --print-architecture)".deb >/tmp/apt.log 2>&1 || { tail -20 /tmp/apt.log; exit 1; }
+complete /usr/lib/cursorsight; ok 'installs with everything it needs'
+su person -c 'cursorsight --version'
+su person -c 'cursorsight --status' > /tmp/status; grep -q '^Voice commands: ' /tmp/status; ! grep -q 'no speech recognizer' /tmp/status; ok 'starts, and finds its speech recognizer'
+
+# 2. Used on a real (virtual) desktop, from its installed place.
+apt-get install -yq xvfb xauth openbox picom espeak-ng pulseaudio pulseaudio-utils xdotool x11-utils imagemagick python3-gi gir1.2-gtk-3.0 gir1.2-atspi-2.0 curl procps dbus-x11 >/tmp/apt.log 2>&1 || { tail -20 /tmp/apt.log; exit 1; }
+su person -c "timeout 150 '$tests/run-integration.sh' '$tests/shell-check.sh' /usr/lib/cursorsight" > /tmp/shell.log 2>&1 || { tail -30 /tmp/shell.log; exit 1; }
+grep -q 'Shell check passed' /tmp/shell.log; ok 'window, keyboard and first start'
+
+# 3. Removed completely.
+apt-get purge -yq cursorsight >/dev/null 2>&1
+[ -z "$(find /usr -ipath '*cursorsight*')" ] || { echo 'FAIL  left behind:'; find /usr -ipath '*cursorsight*'; exit 1; }; ok 'removed without a trace'
+
+# 4. The archive, for one user.
+cp "$packages"/cursorsight-*-linux-"$([ "$(uname -m)" = aarch64 ] && echo arm64 || echo x64)".tar.xz /tmp/c.tar.xz; chmod 644 /tmp/c.tar.xz
+su person -c 'cd ~ && tar xf /tmp/c.tar.xz && cd cursorsight-*/ && ./install.sh > ~/log && ~/.local/bin/cursorsight --version && ./install.sh >/dev/null && ./install.sh --remove'
+su person -c 'grep "^Voice commands: " ~/log; [ -z "$(find ~/.local -iname "*cursorsight*")" ]'; ok 'archive installs, updates and is removed'
+echo "Package check passed on $PRETTY_NAME"

@@ -1,0 +1,14 @@
+# Copyright (C) 2026 Cubic Postcode
+# Part of CursorSight. Free software under the GNU General Public License, version 3 or (at your option) any later version.
+# There is no warranty. See the LICENSE file, or <https://www.gnu.org/licenses/>.
+[Desktop Entry]
+Type=Application
+Name=CursorSight
+GenericName=Pointer reader
+Comment=Speaks what is under the mouse pointer, and takes voice commands
+Exec=/usr/bin/cursorsight
+Icon=cursorsight
+Terminal=false
+Categories=Utility;Accessibility;
+Keywords=accessibility;blind;low vision;screen reader;pointer;voice;
+StartupWMClass=CursorSight

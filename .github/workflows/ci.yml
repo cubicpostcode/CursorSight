@@ -106,3 +106,47 @@ jobs:
       - name: Install it and press OK
         shell: powershell
         run: ./tests/windows/package-check.ps1 -Layout "$PWD/Packaging/out/layout"
+
+  # The GNU/Linux packages, each installed on empty systems. When a commit message asks for it, or by hand.
+  # The result can be downloaded from the run for two weeks. This is not a release.
+  linux-package:
+    if: contains(github.event.head_commit.message, '[package]') || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, arch: x64 }
+          - { os: ubuntu-24.04-arm, arch: arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Build the packages
+        run: Packaging/linux/build.sh ${{ matrix.arch }}
+      - name: Install them on empty systems
+        run: |
+          systems='debian:12 debian:13 ubuntu:22.04 ubuntu:24.04 ubuntu:26.04'
+          for s in $systems; do
+            docker run --rm -e CONTAINER=1 -v "$PWD:/src:ro" "$s" bash /src/tests/linux/package-check.sh /src/Packaging/out /src/tests/linux > "$RUNNER_TEMP/${s/:/-}.log" 2>&1 &
+          done
+          wait
+          failed=0
+          for s in $systems; do cat "$RUNNER_TEMP/${s/:/-}.log"; grep -q '^Package check passed' "$RUNNER_TEMP/${s/:/-}.log" || { echo "FAIL  $s"; failed=1; }; done
+          exit $failed
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cursorsight-linux-${{ matrix.arch }}
+          path: |
+            Packaging/out/*.deb
+            Packaging/out/*.tar.xz
+            Packaging/out/SHA256SUMS-*.txt
+          compression-level: 0
+          retention-days: 14

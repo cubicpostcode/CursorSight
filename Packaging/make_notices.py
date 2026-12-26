@@ -16,13 +16,17 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEPS = os.path.join(HERE, "out", "publish", "CursorSight.deps.json")
-OUT = os.path.join(HERE, "THIRD-PARTY-NOTICES.txt")
+# Without arguments, for the Windows package. Otherwise: <deps.json> <output file> [file with more licences]
+DEPS = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "out", "publish", "CursorSight.deps.json")
+OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "THIRD-PARTY-NOTICES.txt")
+MORE = sys.argv[3] if len(sys.argv) > 3 else None
 CACHE = os.environ.get("NUGET_PACKAGES") or os.path.join(os.path.expanduser("~"), ".nuget", "packages")
 
 # Everything in deps.json is listed. This adds what a package is, and what its files do not say themselves.
 ABOUT = {
     "Microsoft.NETCore.App.Runtime.win-x64": ".NET runtime (bundled, self-contained)",
+    "Microsoft.NETCore.App.Runtime.linux-x64": ".NET runtime (bundled, self-contained)",
+    "Microsoft.NETCore.App.Runtime.linux-arm64": ".NET runtime (bundled, self-contained)",
     "Microsoft.WindowsDesktop.App.Runtime.win-x64": "Windows desktop parts of .NET (bundled)",
     "Avalonia": "User interface",
     "Avalonia.Angle.Windows.Natives": "ANGLE, graphics for the user interface",
@@ -120,8 +124,11 @@ def main():
                 shown_texts[text] = f"{name} {ver}"
                 sec += [f"[{fname}]", "", text, ""]
         sections += sec
+    if MORE:
+        index.append("- Vosk 0.3.45 and its small English model 0.15: speech recognition for voice commands")
+        sections += ["", "-" * 100, index[-1][2:], "-" * 100, "", open(MORE, encoding="utf-8").read().strip(), ""]
     out += ["Components:", *index, *sections]
-    open(OUT, "w", encoding="utf-8", newline="\r\n").write("\n".join(out) + "\n")
+    open(OUT, "w", encoding="utf-8", newline="\n" if MORE else "\r\n").write("\n".join(out) + "\n")
     print(f"Wrote {OUT} ({os.path.getsize(OUT) // 1024} KB, {len(index)} components)")
 
 
