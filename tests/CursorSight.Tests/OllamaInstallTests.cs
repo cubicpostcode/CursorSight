@@ -51,14 +51,20 @@ public sealed class OllamaInstallTests : IVisionSetupHost
         {
             await using (var tar = new TarWriter(new ZstandardStream(File.Create(package), CompressionLevel.Fastest)))
             {
-                foreach ((string name, string text, UnixFileMode mode) in new[] { ("bin/ollama", "#!/bin/sh\necho \"$1\" > \"$0.started\"\n", (UnixFileMode)0b111_101_101), ("lib/ollama/new", "new", (UnixFileMode)0b110_100_100) })
+                foreach ((string name, string text, UnixFileMode mode) in new[] { ("bin/ollama", "#!/bin/sh\necho \"$1\" > \"$0.started\"\n", (UnixFileMode)0b111_101_101), ("lib/ollama/new", "new", (UnixFileMode)0b110_100_100),
+                             ("lib/ollama/vulkan/free", "free", (UnixFileMode)0b110_100_100), ("lib/ollama/cuda_v13/libcudart.so.13", "nonfree", (UnixFileMode)0b111_101_101), ("lib/ollama/mlx_cuda_v13/libmlx.so", "nonfree", (UnixFileMode)0b111_101_101) })
                 {
                     await tar.WriteEntryAsync(new PaxTarEntry(TarEntryType.RegularFile, name) { Mode = mode, DataStream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text)) }, ct);
                 }
+                await tar.WriteEntryAsync(new PaxTarEntry(TarEntryType.SymbolicLink, "lib/ollama/link") { LinkName = "new" }, ct);
+                await tar.WriteEntryAsync(new PaxTarEntry(TarEntryType.SymbolicLink, "lib/ollama/cuda_v13/libcudart.so") { LinkName = "libcudart.so.13" }, ct);
             }
             var ollama = new LinuxOllama(home);
             Assert.Null(await ollama.InstallAsync(package, ollama.Recommend(0), ct));
-            Assert.Equal(["new"], Directory.GetFiles(Path.Combine(home, ".local", "lib", "ollama")).Select(Path.GetFileName));
+            string library = Path.Combine(home, ".local", "lib", "ollama");
+            // Everything is replaced and links stay links, but NVIDIA's nonfree folders are left out.
+            Assert.Equal(["link", "new", "vulkan", "vulkan/free"], Directory.GetFileSystemEntries(library, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(library, f)).Order(StringComparer.Ordinal));
+            Assert.Equal("new", new FileInfo(Path.Combine(library, "link")).LinkTarget);
             Assert.False(Directory.Exists(Path.Combine(home, ".local", ".ollama-new")));
             string program = Path.Combine(home, ".local", "bin", "ollama");
             Assert.True(ollama.Start(program));
@@ -120,6 +126,12 @@ public sealed class OllamaInstallTests : IVisionSetupHost
         Assert.False(last.StartsWith("Vision AI is ready", StringComparison.Ordinal), "Silence after that.");
         Assert.Equal(1, _questions);
         Assert.NotNull(ollama.Find());
+#if !WINDOWS
+        string[] files = Directory.GetFiles(Path.Combine(ollama.Recommend(0).Program, "lib", "ollama"), "*", SearchOption.AllDirectories);
+        _output.WriteLine($"{files.Sum(f => new FileInfo(f).Length) / 1e9:0.00} GB: {string.Join(' ', files.Select(f => string.Join('/', f.Split('/')[^2..])))}");
+        // CUDA, and the names of NVIDIA's libraries: libcudart, libcublas, libnvrtc, libnvJitLink...
+        Assert.DoesNotContain(files, f => f.Contains("cuda", StringComparison.OrdinalIgnoreCase) || Path.GetFileName(f).StartsWith("libcu", StringComparison.Ordinal) || Path.GetFileName(f).StartsWith("libnv", StringComparison.Ordinal));
+#endif
         Assert.True(settings.EnableOllama);
     }
 }

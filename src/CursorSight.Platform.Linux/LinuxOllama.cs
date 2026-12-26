@@ -25,7 +25,8 @@ namespace CursorSight.Platform.Linux;
 
 /// <summary>
 /// Puts Ollama's official GNU/Linux archive into ~/.local, where programs of one user belong. That needs no administrator
-/// password. CursorSight starts it when vision AI is on.
+/// password. CursorSight starts it when vision AI is on. NVIDIA's CUDA software in the archive is not free software and is left
+/// out. Graphics cards are used through Vulkan instead, which only the x64 archive has.
 /// </summary>
 internal sealed class LinuxOllama(string home) : IOllamaProgram
 {
@@ -42,7 +43,10 @@ internal sealed class LinuxOllama(string home) : IOllamaProgram
     /// <summary>An Ollama that came with the system is updated by the system.</summary>
     public bool CanUpdate => false;
     public bool CanChooseFolder => false;
-    public string InstallNote => string.Empty;
+    public string InstallNote => !File.Exists("/proc/driver/nvidia/version") ? string.Empty
+        : "NVIDIA's own software is left out, because it is not free software. " + (RuntimeInformation.OSArchitecture == Architecture.X64
+            ? "Your NVIDIA card is used through Vulkan, if its driver offers that. Otherwise, descriptions take longer."
+            : "Your NVIDIA card is then not used, and descriptions take longer.");
 
     // Full paths from PATH only: an entry such as "." must not run a program from the current folder.
     public string? Find() => (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(':').Where(Path.IsPathRooted)
@@ -71,6 +75,36 @@ internal sealed class LinuxOllama(string home) : IOllamaProgram
         return Path.Combine(Path.IsPathRooted(cache) ? cache! : Path.Combine(home, ".cache"), "CursorSight");
     }
 
+    /// <summary>The folders cuda_v12, cuda_v13 and mlx_cuda_v13, which hold NVIDIA's libraries and what only works with them.</summary>
+    internal static bool IsNonfree(string name) => name.Split('/').Any(part => part.Contains("cuda", StringComparison.OrdinalIgnoreCase));
+
+    private static async Task UnpackAsync(Stream archive, string folder, CancellationToken ct)
+    {
+        string Inside(string name) => Path.GetFullPath(Path.Combine(folder, name)) is { } full && full.StartsWith(folder + "/", StringComparison.Ordinal)
+            ? full : throw new InvalidDataException("The archive has a file outside its folder: " + name);
+
+        await using var tar = new TarReader(archive);
+        while (await tar.GetNextEntryAsync(cancellationToken: ct).ConfigureAwait(false) is { } entry)
+        {
+            if (entry.EntryType is TarEntryType.Directory or TarEntryType.GlobalExtendedAttributes || IsNonfree(entry.Name)) continue;
+            string path = Inside(entry.Name);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            switch (entry.EntryType)
+            {
+                case TarEntryType.SymbolicLink:
+                    _ = Inside(Path.Combine(Path.GetDirectoryName(entry.Name)!, entry.LinkName));
+                    File.CreateSymbolicLink(path, entry.LinkName);
+                    break;
+                case TarEntryType.HardLink:
+                    File.Copy(Inside(entry.LinkName), path);
+                    break;
+                default:
+                    await entry.ExtractToFileAsync(path, overwrite: true, ct).ConfigureAwait(false);
+                    break;
+            }
+        }
+    }
+
     public async Task<string?> InstallAsync(string package, OllamaPlace place, CancellationToken ct)
     {
         // Unpacked beside its place and moved there complete, so that a stop half way never leaves a broken Ollama.
@@ -82,7 +116,7 @@ internal sealed class LinuxOllama(string home) : IOllamaProgram
             await using (FileStream file = File.OpenRead(package))
             await using (var plain = new ZstandardStream(file, CompressionMode.Decompress))
             {
-                await TarFile.ExtractToDirectoryAsync(plain, fresh, overwriteFiles: true, ct).ConfigureAwait(false);
+                await UnpackAsync(plain, fresh, ct).ConfigureAwait(false);
             }
             Directory.CreateDirectory(Path.Combine(place.Program, "bin"));
             Directory.CreateDirectory(Path.Combine(place.Program, "lib"));
