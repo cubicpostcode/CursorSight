@@ -13,7 +13,8 @@ To continue the work, read [HANDOVER.md](HANDOVER.md).
 | Avalonia app: window, menu, rulers, tray, settings, help | Done, first version |
 | CI on five systems | Done |
 | Vision AI setup with one OK, offered at the first start | Done. Installs Ollama and the model for real on empty Windows x64 and Ubuntu x64 machines in CI |
-| Packages, Wayland, Linux voice commands, rest of macOS | Not started |
+| Store package (MSIX), Windows x64 | Done, tested as an installed package in CI. Not submitted |
+| Other packages, Wayland, Linux voice commands, rest of macOS | Not started |
 
 ## What was checked, and how
 
@@ -78,5 +79,4 @@ T = an automated test covers it on that system. B = built, not checked there by 
 - With the pointer on CursorSight's own Under pointer box, it reads its own changing text, and on Linux it does not name its own controls.
 - Feature Status is made at startup, so it does not notice a compositor that starts later. The rulers do.
 - ONNX Runtime 1.29 has no build for Intel Macs, so text recognition cannot work there.
-- `Packaging/build-msix.ps1` was not run after its paths changed. It still builds 1.0, and the third-party notices cover 1.0 only.
 - No known vulnerable packages on 2026-12-26. Licences: [THIRD-PARTY.md](THIRD-PARTY.md).
