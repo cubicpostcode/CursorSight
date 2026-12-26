@@ -48,7 +48,7 @@ public sealed class App : Application
             e.Handled = e.Exception is not OutOfMemoryException;
         };
 
-        var store = new SettingsStore(SettingsStore.DefaultFolder());
+        SettingsStore store = Program.Store;
         var engine = new CursorSightEngine(PlatformFactory.Create(), store.Load(), s => store.Save(s), new OcrEngine());
         var window = new MainWindow();
         var model = new MainViewModel(engine, store, new DesktopDialogs(window));

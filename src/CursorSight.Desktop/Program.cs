@@ -29,6 +29,9 @@ internal static class Program
     public static string Version { get; } =
         typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "2";
 
+    /// <summary>Set before the window is made.</summary>
+    public static SettingsStore Store { get; private set; } = new(SettingsStore.DefaultFolder());
+
     [STAThread]
     public static int Main(string[] args)
     {
@@ -39,6 +42,7 @@ internal static class Program
                 CursorSight tells you what is under the mouse pointer and where the pointer is.
 
                 Usage: CursorSight [option]
+                  --settings <folder>   Keep settings and the error log in this folder.
                   --status    Print which features work on this computer, and why others do not.
                   --version   Print the version.
                   --help      Print this help.
@@ -47,7 +51,10 @@ internal static class Program
         }
         if (args.Contains("--status")) return PrintStatus();
 
-        var store = new SettingsStore(SettingsStore.DefaultFolder());
+        int at = Array.IndexOf(args, "--settings");
+        if (at >= 0 && at + 1 >= args.Length) { Console.Error.WriteLine("--settings needs a folder."); return 2; }
+        var store = new SettingsStore(at >= 0 ? Path.GetFullPath(args[at + 1]) : SettingsStore.DefaultFolder());
+        Store = store;
         ErrorLog.FilePath = Path.Combine(store.Folder, "error.log");
         AppDomain.CurrentDomain.UnhandledException += (_, e) => { if (e.ExceptionObject is Exception ex) ErrorLog.Write(ex); };
         TaskScheduler.UnobservedTaskException += (_, e) => { ErrorLog.Write(e.Exception); e.SetObserved(); };

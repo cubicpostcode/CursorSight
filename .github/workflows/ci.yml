@@ -45,6 +45,10 @@ jobs:
         run: ./tests/CursorSight.Tests/bin/Release/${{ matrix.tfm }}/CursorSight.Tests
       - name: Feature status
         run: ./src/CursorSight.Desktop/bin/Release/${{ matrix.tfm }}/CursorSight --status
+      - name: Windows shell check
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./tests/windows/shell-check.ps1 -App "$PWD/src/CursorSight.Desktop/bin/Release/net11.0-windows/CursorSight.exe" -Settings "$env:RUNNER_TEMP/cursorsight"
       - name: GNU/Linux integration tests
         if: runner.os == 'Linux'
         run: |
