@@ -1,0 +1,40 @@
+<!-- Copyright (C) 2026 Cubic Postcode
+     Part of CursorSight. Free software under the GNU General Public License, version 3 or (at your option) any later version.
+     There is no warranty. See the LICENSE file, or <https://www.gnu.org/licenses/>. -->
+<!-- Fetches the Vosk speech recognizer and its small English model (both Apache-2.0) once, while building, and checks them.
+     The app itself never downloads them. Vosk's NuGet package has no ARM64 library, so its own releases are used. -->
+<Project>
+  <PropertyGroup>
+    <SpeechVersion>0.3.45</SpeechVersion>
+    <SpeechFolder>$(MSBuildThisFileDirectory)obj/speech/</SpeechFolder>
+    <SpeechMachine>x86_64</SpeechMachine>
+    <SpeechMachine Condition="'$(SpeechArchitecture)' == 'arm64'">aarch64</SpeechMachine>
+    <SpeechModel>vosk-model-small-en-us-0.15</SpeechModel>
+  </PropertyGroup>
+  <ItemGroup>
+    <SpeechZip Include="vosk-linux-$(SpeechMachine)-$(SpeechVersion)">
+      <Address>https://github.com/alphacep/vosk-api/releases/download/v$(SpeechVersion)/vosk-linux-$(SpeechMachine)-$(SpeechVersion).zip</Address>
+      <Sha256 Condition="'$(SpeechMachine)' == 'x86_64'">bbdc8ed85c43979f6443142889770ea95cbfbc56cffb5c5dcd73afa875c5fbb2</Sha256>
+      <Sha256 Condition="'$(SpeechMachine)' == 'aarch64'">45e95d37755deb07568e79497d7feba8c03aee5a9e071df29961aa023fd94541</Sha256>
+    </SpeechZip>
+    <SpeechZip Include="$(SpeechModel)">
+      <Address>https://alphacephei.com/vosk/models/$(SpeechModel).zip</Address>
+      <Sha256>30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498</Sha256>
+    </SpeechZip>
+  </ItemGroup>
+  <!-- Once for each file. The .done mark comes last, so a build that was stopped half way starts that file again. -->
+  <Target Name="FetchSpeech" Outputs="%(SpeechZip.Identity)">
+    <DownloadFile Condition="!Exists('$(SpeechFolder)%(SpeechZip.Identity).done')" SourceUrl="%(SpeechZip.Address)" DestinationFolder="$(SpeechFolder)" DestinationFileName="%(SpeechZip.Identity).zip" Retries="4" />
+    <VerifyFileHash Condition="!Exists('$(SpeechFolder)%(SpeechZip.Identity).done')" File="$(SpeechFolder)%(SpeechZip.Identity).zip" Algorithm="SHA256" Hash="%(SpeechZip.Sha256)" />
+    <Unzip Condition="!Exists('$(SpeechFolder)%(SpeechZip.Identity).done')" SourceFiles="$(SpeechFolder)%(SpeechZip.Identity).zip" DestinationFolder="$(SpeechFolder)" />
+    <Delete Condition="!Exists('$(SpeechFolder)%(SpeechZip.Identity).done')" Files="$(SpeechFolder)%(SpeechZip.Identity).zip" />
+    <Touch Condition="!Exists('$(SpeechFolder)%(SpeechZip.Identity).done')" Files="$(SpeechFolder)%(SpeechZip.Identity).done" AlwaysCreate="true" />
+  </Target>
+  <Target Name="GetSpeechFiles" DependsOnTargets="FetchSpeech" Returns="@(SpeechFile)">
+    <ItemGroup>
+      <SpeechFile Include="$(SpeechFolder)vosk-linux-$(SpeechMachine)-$(SpeechVersion)/libvosk.so" Link="speech/libvosk.so" />
+      <SpeechModelFile Include="$(SpeechFolder)$(SpeechModel)/**" />
+      <SpeechFile Include="@(SpeechModelFile)" Link="speech/model/%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+  </Target>
+</Project>

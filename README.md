@@ -12,7 +12,7 @@ control the computer by voice. It is free software under the GNU General Public 
 - **Position** in percent for each screen: X from 0 at the left to 100 at the right, Y from 0 at the bottom to 100 at the top.
 - **What is there**: the control's name from the accessibility service, then text recognition, then color, then an optional local AI description.
 - **Ways to perceive it**: speech, stereo ticks (X from left to right, Y as pitch), high-contrast rulers and crosshair.
-- **Voice as a hands-free keyboard** (Windows for now): "tab", "three pixels left", "go to x 30 y 70", "click", "what can I say".
+- **Voice as a hands-free keyboard**, offline, on Windows and GNU/Linux: "tab", "three pixels left", "go to x 30 y 70", "click", "what can I say".
 - **Shortcuts in every app**: Ctrl+Alt+Space talk, Ctrl+Alt+Enter what's here, Ctrl+Alt+Escape pause.
 
 `CursorSight --status`, or Help, Feature Status, says what your computer supports and why something is missing.
@@ -39,6 +39,8 @@ dotnet run --project src/CursorSight.Desktop -c Release -f net11.0
 ```
 
 On GNU/Linux, CursorSight uses X11, AT-SPI, Speech Dispatcher and PulseAudio or PipeWire. The rulers need a desktop with a compositor.
+For voice commands, a GNU/Linux build fetches the [Vosk](https://alphacephei.com/vosk/) speech recognizer and its small English model once (48 MB), checks
+them and puts them beside the program. The app itself does not download them.
 Tests are explained in [HANDOVER.md](HANDOVER.md).
 
 ## Licence

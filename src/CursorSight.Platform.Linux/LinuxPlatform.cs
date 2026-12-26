@@ -17,6 +17,7 @@ using CursorSight.Core.Platform;
 using CursorSight.Platform.Linux.AtSpi;
 using CursorSight.Platform.Linux.Audio;
 using CursorSight.Platform.Linux.Speech;
+using CursorSight.Platform.Linux.Voice;
 using CursorSight.Platform.Linux.X11;
 
 namespace CursorSight.Platform.Linux;
@@ -58,6 +59,7 @@ public static class LinuxPlatform
             Pointer = desktop, Capture = desktop, Input = desktop, Overlay = desktop,
             Shortcuts = events, Motion = events is { HasRawMotion: true } ? events : null,
             Accessibility = probe, Speech = speech, Audio = audio,
+            Voice = VoskModel.IsShipped ? new VoskVoiceRecognizer(() => speech is { IsSpeaking: true }, PulseMicrophone.Problem, PulseMicrophone.TryOpen) : null,
             Ollama = new LinuxOllama(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile, Environment.SpecialFolderOption.DoNotVerify))
         };
     }
@@ -90,7 +92,9 @@ public static class LinuxPlatform
             [Capability.SpeechOutput] = speech ? CapabilityStatus.Available : CapabilityStatus.Unavailable("Speech Dispatcher is not installed or not running."),
             [Capability.AudioCues] = audio ? CapabilityStatus.Available : CapabilityStatus.Unavailable("No PulseAudio or PipeWire sound server was found."),
             [Capability.VisionInstall] = x11 ? CapabilityStatus.Available : CapabilityStatus.Unavailable("Vision AI needs to read the screen, which does not work here."),
-            [Capability.VoiceCommands] = CapabilityStatus.Unavailable("Voice commands are not available on GNU/Linux yet.")
+            [Capability.VoiceCommands] = !VoskModel.IsShipped ? CapabilityStatus.Unavailable("This copy of CursorSight has no speech recognizer.")
+                : x11 ? CapabilityStatus.Available
+                : CapabilityStatus.Limited("CursorSight can listen, but commands that use the pointer, the keyboard or the screen do not work here.")
         });
     }
 }

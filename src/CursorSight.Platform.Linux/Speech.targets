@@ -1,0 +1,18 @@
+<!-- Copyright (C) 2026 Cubic Postcode
+     Part of CursorSight. Free software under the GNU General Public License, version 3 or (at your option) any later version.
+     There is no warranty. See the LICENSE file, or <https://www.gnu.org/licenses/>. -->
+<!-- Puts the speech recognizer beside the program, in GNU/Linux builds only. -->
+<Project>
+  <PropertyGroup>
+    <SpeechFor Condition="$(RuntimeIdentifier.StartsWith('linux-'))">$(RuntimeIdentifier.Substring(6))</SpeechFor>
+    <SpeechFor Condition="'$(RuntimeIdentifier)' == '' and '$(TargetFramework)' == 'net11.0' and $([MSBuild]::IsOSPlatform('Linux'))">$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant())</SpeechFor>
+  </PropertyGroup>
+  <Target Name="AddSpeechFiles" BeforeTargets="AssignTargetPaths;ComputeResolvedFilesToPublishList" Condition="'$(SpeechFor)' == 'x64' or '$(SpeechFor)' == 'arm64'">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)Speech.proj" Targets="GetSpeechFiles" Properties="SpeechArchitecture=$(SpeechFor)" RemoveProperties="TargetFramework;RuntimeIdentifier;SelfContained;Configuration;PublishDir">
+      <Output TaskParameter="TargetOutputs" ItemName="_SpeechFile" />
+    </MSBuild>
+    <ItemGroup>
+      <None Include="@(_SpeechFile)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

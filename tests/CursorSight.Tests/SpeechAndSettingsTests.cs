@@ -50,6 +50,13 @@ public class SpeechAndSettingsTests
         static (VoiceAction, int, int, int) Move(string t) => VoiceGrammar.Parse(t) is { } c ? (c.Action, c.DirX, c.DirY, c.Amount) : default;
     }
 
+    [Fact]
+    public void Every_sample_sentence_is_a_command()
+    {
+        Assert.DoesNotContain(VoiceGrammar.SamplePhrases(), p => VoiceGrammar.Parse(p) == null);
+        Assert.Equal("backspace", VoiceGrammar.Parse("press back space twice")!.Key);
+    }
+
     [Theory]
     [InlineData(""), InlineData(null), InlineData("hello there"), InlineData("go to x five"), InlineData("tab ninety times"), InlineData("move sideways")]
     public void Anything_else_is_ignored(string? heard) => Assert.Null(VoiceGrammar.Parse(heard));

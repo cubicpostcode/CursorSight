@@ -53,7 +53,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -q
-          sudo apt-get install -yq xvfb openbox picom at-spi2-core speech-dispatcher speech-dispatcher-espeak-ng espeak-ng pulseaudio xdotool x11-utils imagemagick python3-gi gir1.2-gtk-3.0 gir1.2-atspi-2.0
+          sudo apt-get install -yq xvfb openbox picom at-spi2-core speech-dispatcher speech-dispatcher-espeak-ng espeak-ng pulseaudio pulseaudio-utils xdotool x11-utils imagemagick python3-gi gir1.2-gtk-3.0 gir1.2-atspi-2.0
           chmod +x tests/linux/*.sh
           for c in 1 0; do
             export CURSORSIGHT_COMPOSITOR=$c

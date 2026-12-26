@@ -18,7 +18,10 @@ The full licence texts must go into each package. `Packaging/THIRD-PARTY-NOTICES
 | System.Numerics.Tensors | 9.0.0 | MIT |
 | System.Speech (Windows only) | 11.0.1 | MIT |
 | Tmds.DBus.Protocol | 0.94.1 | MIT |
+| Vosk (GNU/Linux only), with Kaldi, OpenFst, OpenBLAS and CLAPACK built in | 0.3.45 | Apache-2.0; OpenBLAS and CLAPACK BSD-3-Clause |
+| Vosk small English model (GNU/Linux only) | 0.15 | Apache-2.0 |
 
+Vosk and its model are not NuGet packages. `src/CursorSight.Platform.Linux/Speech.proj` fetches them while building and checks their SHA-256 sums.
 Avalonia.BuildServices (MIT) is downloaded as a dependency of Avalonia, but never runs and is not shipped.
 Tests use xunit.v3 (Apache-2.0) and Microsoft's test packages (MIT); none of them ship.
 The logo is drawn by `Packaging/make_assets.py`. The sounds are made by the app itself.

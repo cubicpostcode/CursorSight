@@ -30,4 +30,5 @@
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0-windows'">
     <ProjectReference Include="..\CursorSight.Platform.Windows\CursorSight.Platform.Windows.csproj" />
   </ItemGroup>
+  <Import Project="..\CursorSight.Platform.Linux\Speech.targets" />
 </Project>

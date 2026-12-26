@@ -21,7 +21,11 @@ cat > "$work/session.sh" <<'S'
 set -eu
 openbox >/dev/null 2>&1 &
 if [ "$CURSORSIGHT_COMPOSITOR" = 1 ]; then picom --backend xrender --config /dev/null >/dev/null 2>&1 & fi
-pulseaudio --daemonize=no --exit-idle-time=-1 -n -L "module-null-sink" -L "module-native-protocol-unix" >/dev/null 2>&1 &
+pulseaudio --daemonize=no --exit-idle-time=-1 -n -L "module-null-sink sink_name=speaker" -L "module-null-sink sink_name=mouth" \
+  -L "module-remap-source master=mouth.monitor source_name=microphone" -L "module-native-protocol-unix" >/dev/null 2>&1 &
+# What is played to "mouth" arrives at "microphone".
+for _ in $(seq 30); do pactl set-default-sink speaker 2>/dev/null && break; sleep 0.1; done
+pactl set-default-source microphone
 speech-dispatcher --spawn >/dev/null 2>&1 || true
 python3 "$HERE/sample_window.py" "$CURSORSIGHT_SAMPLE_LOG" &
 for _ in $(seq 50); do xdotool search --name "CursorSight sample" >/dev/null 2>&1 && break; sleep 0.2; done

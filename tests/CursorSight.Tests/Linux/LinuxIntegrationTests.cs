@@ -78,13 +78,13 @@ public sealed class LinuxIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public void Everything_but_voice_is_available_on_x11()
+    public void Everything_is_available_on_x11()
     {
         Assert.Equal("GNU/Linux, X11", _p.Name);
         // Without a compositor the rulers would cover the screen in black, so they must be reported as unavailable.
         bool compositor = Environment.GetEnvironmentVariable("CURSORSIGHT_COMPOSITOR") == "1";
         Assert.Equal(compositor, _p.Overlay!.CanShowOverlay);
-        Capability[] missing = compositor ? [Capability.VoiceCommands] : [Capability.Overlay, Capability.VoiceCommands];
+        Capability[] missing = compositor ? [] : [Capability.Overlay];
         Assert.Equal(missing, _p.Capabilities.All.Where(c => c.Status.Level == SupportLevel.Unavailable).Select(c => c.Capability));
     }
 
@@ -159,6 +159,95 @@ public sealed class LinuxIntegrationTests : IAsyncLifetime
         Run("xdotool", "key ctrl+alt+space");
         await Eventually(() => pressed.Count == 2, "two shortcuts");
         Assert.Equal([GlobalShortcut.WhatsHere, GlobalShortcut.Talk], pressed);
+    }
+
+    /// <summary>Says something into the test microphone, with a synthetic voice.</summary>
+    private static void SayAloud(string text)
+    {
+        string file = Path.GetTempFileName();
+        using (Process p = Process.Start(new ProcessStartInfo("espeak-ng", ["-v", "en-gb", "-s", "140", "-w", file, text]))!) p.WaitForExit();
+        Run("paplay", "--device=mouth " + file);
+        File.Delete(file);
+    }
+
+    [Fact]
+    public async Task Spoken_commands_are_understood()
+    {
+        IVoiceRecognizer voice = _p.Voice!;
+        var heard = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        var problems = new List<string>();
+        voice.CommandRecognized += c => heard.Enqueue(c.Phrase);
+        voice.Failed += problems.Add;
+
+        // Push to talk: one command for each press, and the microphone closes by itself.
+        Assert.True(voice.SetMode(MicrophoneMode.PushToTalk, out string? error), error);
+        Assert.False(voice.IsListening);
+        Assert.True(voice.Toggle());
+        await Eventually(() => voice.IsListening, "the microphone to open");
+        SayAloud("go to x thirty y seventy");
+        await Eventually(() => !voice.IsListening && !heard.IsEmpty, "the first command");
+        Assert.Equal("go to x thirty y seventy", Assert.Single(heard));
+        SayAloud("tab");
+        await Task.Delay(700);
+        Assert.Single(heard);
+
+        // A spoken question: listens only after CursorSight has finished asking.
+        heard.Clear();
+        _p.Speech!.Apply(new AppSettings());
+        bool early = false;
+        voice.ListeningChanged += on => early |= on && _p.Speech.IsSpeaking;
+        _p.Speech.Speak(new Utterance("Exit CursorSight? Say yes or no."));
+        voice.ListenAfterSpeech();
+        Assert.False(voice.IsListening);
+        await Eventually(() => voice.IsListening, "listening for the answer");
+        SayAloud("yes");
+        await Eventually(() => !heard.IsEmpty, "the answer");
+        Assert.Equal("yes", Assert.Single(heard));
+        Assert.False(early);
+        await Eventually(() => !voice.IsListening, "the microphone to close");
+
+        // Always listening: every command, but nothing from ordinary talk or from CursorSight's own voice.
+        heard.Clear();
+        Assert.True(voice.SetMode(MicrophoneMode.AlwaysListening, out error), error);
+        await Eventually(() => voice.IsListening, "the microphone to open");
+        SayAloud("please send the report to my manager before lunch");
+        await Task.Delay(2000);   // Without a pause, talk and command are one sentence, which is ignored.
+        SayAloud("move right twenty pixels");
+        await Eventually(() => heard.Count == 1, "the move");
+        SayAloud("press back space");
+        await Eventually(() => heard.Count == 2, "backspace");
+        _p.Speech.Speak(new Utterance("This is a long sentence from CursorSight itself, which goes on for quite some time while the test speaks. It has several parts, so that it does not end too early."));
+        await Eventually(() => _p.Speech.IsSpeaking, "CursorSight's voice");
+        SayAloud("page down");
+        Assert.True(_p.Speech.IsSpeaking);
+        await Task.Delay(1000);
+        _p.Speech.Stop();
+        await Eventually(() => !_p.Speech.IsSpeaking, "silence");
+        await Task.Delay(1200);
+        SayAloud("where am i");
+        await Eventually(() => heard.Count == 3, "the last command");
+        Assert.Equal(["move right twenty pixels", "press backspace", "where am i"], heard);
+
+        Assert.False(voice.Toggle());   // Muted.
+        await Eventually(() => !voice.IsListening, "the microphone to close");
+        Assert.True(voice.SetMode(MicrophoneMode.Off, out _));
+        Assert.False(voice.IsRunning);
+        Assert.Empty(problems);
+    }
+
+    [Fact]
+    public void Without_a_microphone_the_reason_is_given()
+    {
+        // The sound server then offers the sound of the loudspeakers instead.
+        Run("pactl", "set-default-source speaker.monitor");
+        try
+        {
+            Assert.False(_p.Voice!.SetMode(MicrophoneMode.PushToTalk, out string? error));
+            Assert.Equal("No microphone was found.", error);
+            Assert.False(_p.Voice.IsRunning);
+        }
+        finally { Run("pactl", "set-default-source microphone"); }
+        Assert.True(_p.Voice.SetMode(MicrophoneMode.PushToTalk, out _));
     }
 
     [Fact]

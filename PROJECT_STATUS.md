@@ -14,7 +14,8 @@ To continue the work, read [HANDOVER.md](HANDOVER.md).
 | CI on five systems | Done |
 | Vision AI setup with one OK, offered at the first start | Done. Installs Ollama and the model for real on empty Windows x64 and Ubuntu x64 machines in CI |
 | Store package (MSIX), Windows x64 | Done, tested as an installed package in CI. Not submitted |
-| Other packages, Wayland, Linux voice commands, rest of macOS | Not started |
+| GNU/Linux voice commands, offline, with the speech model included | Done. Not tried by a person |
+| Other packages, Wayland, rest of macOS | Not started |
 
 ## What was checked, and how
 
@@ -23,10 +24,10 @@ Everything else below is automatic. Results: [CI runs](https://github.com/cubicp
 
 | System | Compiles | Automated tests passed | App window opened by a test | Used by a person |
 |---|---|---|---|---|
-| Windows x64 and ARM64 | Yes | 76: core, OCR, vision, 3 for the Windows layer | Yes, read back through UI Automation. Also opened on the owner's PC | Briefly, by the owner |
-| GNU/Linux X11, x64 and ARM64 | Yes | 83: core, OCR, vision, 9 integration | Yes, read back through AT-SPI | No |
+| Windows x64 and ARM64 | Yes | 77: core, OCR, vision, 3 for the Windows layer | Yes, read back through UI Automation. Also opened on the owner's PC | Briefly, by the owner |
+| GNU/Linux X11, x64 and ARM64 | Yes | 86: core, OCR, vision, 11 integration | Yes, read back through AT-SPI | No |
 | GNU/Linux Wayland | Same build | None | No | No |
-| macOS ARM64 | Yes | 67: core, OCR, vision | No | No |
+| macOS ARM64 | Yes | 68: core, OCR, vision | No | No |
 | macOS x64 | Not tried | None | No | No |
 
 The GNU/Linux integration tests use a real X server, AT-SPI, a GTK 3 app, Speech Dispatcher and PulseAudio, on a virtual display.
@@ -51,7 +52,7 @@ T = an automated test covers it on that system. B = built, not checked there by 
 | Describing the screen with a real model | B: a drawn picture only, by hand | B | – | – |
 | Speech | B | T | B | – |
 | Position ticks and sounds | B | T | B | – |
-| Voice commands | B | – | – | – |
+| Voice commands | B | T: synthetic voices, virtual microphone | L: listens, but most commands cannot act | – |
 | Shortcuts in every app | B | T | – | – |
 | Rulers and crosshair | T | T, L: clear around the pointer, needs a compositor | – | – |
 | Edge wrap | B | B | – | – |
@@ -70,6 +71,9 @@ T = an automated test covers it on that system. B = built, not checked there by 
   Without a graphics card the first description took 30 to 50 seconds. Not tried for real: ARM64, another folder or drive, updating an old Ollama.
 - Store package, Windows x64: built and installed in CI on Windows Server 2025 (build 26100). One OK installed Ollama into its usual folders, and Ollama kept
   working after CursorSight was removed. Not tried: Windows 11 Home or Pro, Windows 10, a copy from the Store itself, and an update from 1.0.
+- GNU/Linux voice commands, tried with synthetic voices only, 2026-12-26: two natural-sounding Windows voices got 38 of 39 commands right, and the miss
+  ("backspace") is fixed. Three robotic espeak-ng voices got 33 to 36. None of 25 ordinary sentences set off a command. A command said right after
+  other talk, without a pause, is ignored. English only. Real people, accents, noise and microphones have not been tried.
 - CursorSight installs one tested Ollama version. On GNU/Linux it stays at that version, because nothing updates it there.
 - The owner found that resting on a photo gave no description (vision AI was off, and nothing said so). Fixed on 2026-12-26 and
   tried with a drawn face with a hat and the real `qwen3-vl:4b-instruct`. Not yet tried on photos in a real browser.

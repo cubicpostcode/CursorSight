@@ -175,11 +175,42 @@ public static class VoiceGrammar
         return map;
     }
 
+    /// <summary>
+    /// Every command, for recognizers that learn from example sentences which word can follow which. Numbers in pairs are
+    /// examples only: "go to x 30 y 70" is understood without being listed.
+    /// </summary>
+    public static IReadOnlyCollection<string> SamplePhrases()
+    {
+        var all = new SortedSet<string>(Words.Keys, StringComparer.Ordinal) { "center screen" };
+        foreach (string key in KeyPhrases.Keys)
+        {
+            // Some vocabularies know "backspace" only as two words.
+            foreach (string k in key == "backspace" ? new[] { key, "back space" } : [key])
+            {
+                all.UnionWith([k, "press " + k, k + " once", k + " twice"]);
+                all.UnionWith(Enumerable.Range(2, 19).Select(n => $"{k} {NumberWords(n)} times"));
+            }
+        }
+        foreach (string d in Directions)
+        {
+            all.Add("move " + d);
+            foreach (string amount in PixelAmounts.SelectMany(n => NumberForms(n).Select(w => w + (n == 1 ? " pixel" : " pixels")))
+                         .Concat(Enumerable.Range(1, 100).Select(n => NumberWords(n) + " percent")))
+            {
+                all.UnionWith([$"move {d} {amount}", $"{amount} {d}"]);
+            }
+        }
+        all.UnionWith(Places.Keys.Select(p => "go to " + p));
+        all.UnionWith(ScreenPhrases.Concat(ScreenPhrases.Select(s => "go to " + s)));
+        for (int n = 0; n <= 100; n++) all.UnionWith([$"go to x {NumberWords(n)} y {NumberWords(100 - n)}", $"go to x {NumberWords(n)} y {NumberWords(n)}"]);
+        return all;
+    }
+
     /// <summary>Turns recognized text into a command, or null if it is not a CursorSight command.</summary>
     public static VoiceCommand? Parse(string? recognized)
     {
         string t = string.Join(' ', (recognized ?? string.Empty).ToLowerInvariant()
-            .Split(new[] { ' ', '\t', ',', '.' }, StringSplitOptions.RemoveEmptyEntries));
+            .Split(new[] { ' ', '\t', ',', '.' }, StringSplitOptions.RemoveEmptyEntries)).Replace("back space", "backspace", StringComparison.Ordinal);
         if (t.Length == 0) return null;
 
         if (Words.TryGetValue(t, out VoiceAction word)) return new VoiceCommand(word, Phrase: t);

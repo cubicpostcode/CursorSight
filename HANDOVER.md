@@ -61,4 +61,3 @@ Decisions and their reasons are in [ARCHITECTURE.md](ARCHITECTURE.md).
 - Store submission of 2.0: Partner Center identity and the two capability requests. `unvirtualizedResources` needs Microsoft's approval; texts are in
   `STORE_SUBMISSION_NOTES.md`. If refused, remove it from the manifest and CursorSight opens the download page. Publish the new privacy policy first.
   The reviewer steps and screenshots still show 1.0.
-- Linux voice commands: Vosk (Apache-2.0) would need a model of about 40 MB. Bundle it, or let people add it?

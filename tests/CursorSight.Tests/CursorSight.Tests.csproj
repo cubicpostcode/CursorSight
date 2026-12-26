@@ -20,4 +20,5 @@
   <ItemGroup Condition="'$(TargetFramework)' != 'net11.0-windows'">
     <Compile Remove="Windows\**" />
   </ItemGroup>
+  <Import Project="..\..\src\CursorSight.Platform.Linux\Speech.targets" />
 </Project>

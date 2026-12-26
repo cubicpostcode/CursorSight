@@ -49,6 +49,7 @@ Each X11 display connection is used under its lock.
 | Models listed in the Core project | The OCR package does not copy them for indirect references |
 | Ollama installed by its own installer, one fixed version with a SHA-256 check | Nothing changed or half downloaded ever runs. Ollama keeps itself up to date on Windows |
 | One question for the whole vision setup | People agree once to everything: what, how much, and which folder |
+| GNU/Linux voice commands use Vosk, called directly, with its model included | Offline, free, nothing to set up. Its NuGet package is old and has no ARM64 library. The model only knows CursorSight's own commands and ignores other talk |
 | The Store (MSIX) package exempts Ollama's folders and keys from its private storage, on Windows 11 | Otherwise Ollama would land in the package's private folder. Windows 10 cannot do this, so the download page opens there |
 | Settings as JSON, same format as 1.0 | People keep their settings |
 | Both target frameworks on every system | One lock file, so locked restore works everywhere |
