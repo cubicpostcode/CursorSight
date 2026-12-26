@@ -32,8 +32,19 @@ Install the .NET 11 SDK, then:
 dotnet build CursorSight.slnx -c Release
 ```
 
+To start it on GNU/Linux (on Windows, use `net11.0-windows`):
+
+```
+dotnet run --project src/CursorSight.Desktop -c Release -f net11.0
+```
+
 On GNU/Linux, CursorSight uses X11, AT-SPI, Speech Dispatcher and PulseAudio or PipeWire. The rulers need a desktop with a compositor.
 Tests are explained in [HANDOVER.md](HANDOVER.md).
+
+## Licence
+
+Copyright (C) 2026 Cubic Postcode. The program, its documentation and its logo are free software under the GNU General Public License,
+version 3 or (at your option) any later version. The full text is in [LICENSE](LICENSE). Parts by others: [THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## More
 

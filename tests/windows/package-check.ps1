@@ -1,3 +1,7 @@
+# Copyright (C) 2026 Cubic Postcode
+# Part of CursorSight. Free software under the GNU General Public License, version 3 or (at your option) any later version.
+# There is no warranty. See the LICENSE file, or <https://www.gnu.org/licenses/>.
+
 # Installs the Store package layout, presses its one OK, and checks from outside the package that Ollama landed where every
 # program can find it. It really installs Ollama and a model, so it refuses to run anywhere but on a throwaway CI machine.
 #   usage: package-check.ps1 -Layout <folder with AppxManifest.xml>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Copyright (C) 2026 Cubic Postcode
+     Part of CursorSight. Free software under the GNU General Public License, version 3 or (at your option) any later version.
+     There is no warranty. See the LICENSE file, or <https://www.gnu.org/licenses/>. -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CursorSight: Free Software Directory entry</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fff; --fg: #1b1b1b; --line: #767676; --soft: #f1f4f6; --key: #00508a; --onkey: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14181b; --fg: #f2f2f2; --line: #8d989f; --soft: #20272c; --key: #8fd0ff; --onkey: #10202c; } }
+  body { font: 1.125rem/1.55 system-ui, sans-serif; max-width: 50rem; margin: 0 auto; padding: 1.5rem 1rem 6rem; background: var(--bg); color: var(--fg); }
+  h1 { font-size: 1.9rem; line-height: 1.2; } h2 { font-size: 1.4rem; margin-top: 2.6rem; } h3 { font-size: 1.1rem; margin: 1.6rem 0 .3rem; }
+  a { color: var(--key); }
+  :focus-visible { outline: 3px solid var(--key); outline-offset: 3px; }
+  .verdict { background: var(--soft); border: 2px solid var(--line); border-radius: 6px; padding: .3rem 1.1rem; }
+  .field { margin: 1.3rem 0; }
+  label, .name { font-weight: 650; display: block; }
+  .hint { margin: .1rem 0 .4rem; }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .5rem .6rem; color: inherit; background: var(--soft); border: 1px solid var(--line); border-radius: 4px; resize: vertical; }
+  button { font: inherit; font-weight: 600; min-height: 2.75rem; padding: .3rem 1.1rem; margin-top: .4rem; color: var(--onkey); background: var(--key); border: 0; border-radius: 4px; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; } th, td { text-align: left; vertical-align: top; padding: .55rem .6rem .55rem 0; border-bottom: 1px solid var(--line); }
+  td:nth-child(2) { white-space: nowrap; font-weight: 650; }
+  #said { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: .7rem 1rem; text-align: center; background: var(--key); color: var(--onkey); font-weight: 600; }
+  #said:empty { display: none; }
+</style>
+</head>
+<body>
+<main>
+<h1>CursorSight: Free Software Directory entry</h1>
+
+<div class="verdict">
+<p><strong>Do not submit yet.</strong> The Directory's rule is that a program must run on a free operating system such as GNU/Linux,
+and run there as well as or better than on Windows. Version 1.0 runs only on Windows. Version 2.0 runs on GNU/Linux, but has no voice commands there and is not released.</p>
+<p>First finish part 1. Then copy part 2 into the form.</p>
+</div>
+
+<h2>Part 1: What must be true first</h2>
+<p>State on 26 December 2026.</p>
+<table>
+<thead><tr><th scope="col">Point</th><th scope="col">State</th><th scope="col">What is needed</th></tr></thead>
+<tbody>
+<tr><td>Same licence for all source files, with a full copy of it</td><td>Done</td><td>GPL version 3 or later. The README covers the documentation and logo.</td></tr>
+<tr><td>Free components only</td><td>Done</td><td>All are listed in THIRD-PARTY.md, with their licences.</td></tr>
+<tr><td>Runs on GNU/Linux</td><td>Partly</td><td>Works on X11 desktops in automated tests. On Wayland, most features are missing.</td></tr>
+<tr><td>As good as on Windows</td><td>Not yet</td><td>Voice commands on GNU/Linux. This is the largest gap. Wayland support would also help.</td></tr>
+<tr><td>Tried by a person</td><td>Not yet</td><td>Someone who uses GNU/Linux, best with the Orca screen reader.</td></tr>
+<tr><td>A released version to download</td><td>Not yet</td><td>A 2.0 release with a GNU/Linux package. The form asks for its address.</td></tr>
+<tr><td>The project page shows 2.0</td><td>Not yet</td><td>The main branch still says "Windows only", and a reviewer reads that first.</td></tr>
+<tr><td>Installs only free software</td><td>Not yet</td><td>The Ollama download for GNU/Linux contains <code>libcudart</code>, a nonfree NVIDIA file. CursorSight should leave it out. A reviewer may object otherwise.</td></tr>
+</tbody>
+</table>
+<p>Rules: <a href="https://directory.fsf.org/wiki/Free_Software_Directory:Requirements">Requirements of the Directory</a>.</p>
+
+<h2>Part 2: Fill in the form</h2>
+<ol>
+<li>Log in with an FSF account. A free account is enough.</li>
+<li>Search the Directory for CursorSight, to be sure that it has no entry.</li>
+<li>Open <a href="https://directory.fsf.org/wiki/Form:Entry">Submit a new entry</a>, type <strong>CursorSight</strong>, and press <strong>Add an entry</strong>.</li>
+<li>Fill in the tabs below. The <strong>Save page</strong> button is on the last tab.</li>
+</ol>
+<p>If the site does not open, try later: it is sometimes down. <a href="https://status.fsf.org/">FSF status page</a>.</p>
+
+<h3>Tab 1: General info</h3>
+<div class="field" data-name="Name">CursorSight</div>
+<div class="field" data-name="Short description" data-hint="About 12 words, without a full stop at the end.">Speaks what is under the mouse pointer, and takes voice commands</div>
+<div class="field" data-name="Full description" data-hint="The form asks you to leave out the licence and the operating systems. Categories show those.">CursorSight helps blind and low-vision people to use the mouse pointer and to understand what is on the screen.
+
+It speaks what is under the pointer: the name of a button or link, text inside pictures, or the color of an area. It also says where the pointer is, in percent for each screen, so that places are easy to remember and find again. Short sounds move from left to right and rise in pitch as the pointer moves. High-contrast rulers and a crosshair help people with low vision.
+
+The computer can also be controlled by voice, with commands such as "click", "tab" or "go to x 30 y 70". Speech recognition works offline.
+
+If the user wants it, a model that runs on the same computer through Ollama describes pictures and icons. Pictures of the screen and sound from the microphone never leave the computer. There is no account, advertising or telemetry, and password fields are never read.</div>
+<div class="field" data-name="Homepage URL">https://github.com/cubicpostcode/CursorSight</div>
+<div class="field" data-name="Ver. download" data-hint="This page does not exist until 2.0.0 is released. Open it and check it before you paste it.">https://github.com/cubicpostcode/CursorSight/releases/tag/v2.0.0</div>
+
+<h3>Tab 2: License</h3>
+<p><span class="name">License and version</span> Choose <strong>GPL-3.0-or-later</strong>. Do not choose the entry without "or later".</p>
+<div class="field" data-name="License copyright">Copyright (C) 2026 Cubic Postcode</div>
+<p><span class="name">License verified by, License verified date</span> Both are required. Enter your FSF username and the date on which you checked the licence. A reviewer may replace them.</p>
+<div class="field" data-name="License note" data-hint="The second address opens only once 2.0 is on the main branch.">The full licence text is at https://github.com/cubicpostcode/CursorSight/blob/main/LICENSE
+Components by others, with their licences: https://github.com/cubicpostcode/CursorSight/blob/main/THIRD-PARTY.md</div>
+
+<h3>Tab 3: Categories</h3>
+<p>Tick these boxes:</p>
+<ul>
+<li>Interface: <strong>accessibility</strong> and <strong>x-window-system</strong>. Add wayland-window-system only once Wayland works.</li>
+<li>Runs-on: <strong>GNU/Linux</strong> and <strong>Windows</strong>. Add OS X only once the macOS version is released.</li>
+<li>Use: <strong>interface</strong>.</li>
+</ul>
+<p>Leave "Programming-language" empty if C# is not offered. The language goes into tab 8.</p>
+
+<h3>Tab 4: GNU</h3>
+<p>Leave it empty. CursorSight is not a GNU package.</p>
+
+<h3>Tab 5: Software prerequisites</h3>
+<p>Add one entry for each. For "Prerequisite kind", choose the closest one offered: needed to run, needed to build, or optional.</p>
+<div class="field" data-name="Needed to run">X11, AT-SPI, Speech Dispatcher, and PulseAudio or PipeWire</div>
+<div class="field" data-name="Needed to build">.NET 11 SDK</div>
+<div class="field" data-name="Optional">Ollama, for descriptions of pictures</div>
+
+<h3>Tab 6: Person info</h3>
+<div class="field" data-name="Real name">Cubic Postcode</div>
+<div class="field" data-name="Role">Maintainer</div>
+<p><span class="name">Email</span> Leave it empty for now. The Directory lists an address only if the project's own page shows it publicly, and CursorSight's page shows none.</p>
+
+<h3>Tab 7: Resource info</h3>
+<p>Two entries. For "Resource audience", choose the value named here.</p>
+<div class="field" data-name="Bug Tracking: Resource URL">https://github.com/cubicpostcode/CursorSight/issues</div>
+<div class="field" data-name="Developer: Resource URL">https://github.com/cubicpostcode/CursorSight</div>
+
+<h3>Tab 8: Etc.</h3>
+<div class="field" data-name="VCS clone shell command">git clone https://github.com/cubicpostcode/CursorSight.git</div>
+<div class="field" data-name="Dev languages">C#, Python, PowerShell, Shell</div>
+<div class="field" data-name="Related projects">Orca</div>
+<div class="field" data-name="Keywords" data-hint="No more than 12.">accessibility, blind, low vision, mouse pointer, screen reader, OCR, text to speech, voice control</div>
+<div class="field" data-name="Version identifier">2.0.0</div>
+<p><span class="name">Version date and status</span> The release date, and <strong>stable</strong> for a finished release.</p>
+<p><span class="name">Submitted by, Last review by</span> Your FSF username, with today's date.</p>
+<p><span class="name">User level</span> The lowest level offered, such as beginner.</p>
+<p>Leave the rest empty. Only administrators can upload screenshots, so ask them after you submit.</p>
+
+<h3>Tab 9: Save</h3>
+<div class="field" data-name="Summary">New entry: CursorSight, an accessibility program for blind and low-vision people</div>
+<ol>
+<li>Do not tick "minor edit". Tick "watch" to be told about changes.</li>
+<li>Check every tab, because the page history is kept for good.</li>
+<li>Press <strong>Save page</strong>. The entry becomes public after an administrator approves it. Until then you can still edit it.</li>
+</ol>
+</main>
+<p id="said" role="status"></p>
+<script>
+// Each field above is plain text, so the page can also be read without JavaScript.
+const said = document.getElementById('said');
+document.querySelectorAll('.field').forEach((field, i) => {
+  const { name, hint } = field.dataset, text = field.textContent.trim();
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
+  const box = make('textarea', { id: 'f' + i, readOnly: true, value: text });
+  const button = make('button', { type: 'button', textContent: 'Copy ' + name });
+  field.replaceChildren(make('label', { htmlFor: box.id, textContent: name }));
+  if (hint) {
+    field.append(make('p', { className: 'hint', id: 'h' + i, textContent: hint }));
+    box.setAttribute('aria-describedby', 'h' + i);
+  }
+  field.append(box, button);
+  const fit = () => { box.style.height = 'auto'; box.style.height = box.scrollHeight + 2 + 'px'; };
+  box.rows = 1; fit(); addEventListener('resize', fit);
+  button.addEventListener('click', async () => {
+    let ok = true;
+    try { await navigator.clipboard.writeText(text); }
+    catch { box.select(); ok = document.execCommand('copy'); button.focus(); }
+    said.textContent = '';
+    setTimeout(() => said.textContent = ok ? name + ' copied' : 'Not copied. Select the text and press Ctrl+C.', 50);
+  });
+});
+</script>
+<noscript><style>.field::before { content: attr(data-name) ": "; font-weight: 650; } .field { white-space: pre-wrap; }</style></noscript>
+</body>
+</html>

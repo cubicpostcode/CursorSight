@@ -1,3 +1,7 @@
+# Copyright (C) 2026 Cubic Postcode
+# Part of CursorSight. Free software under the GNU General Public License, version 3 or (at your option) any later version.
+# There is no warranty. See the LICENSE file, or <https://www.gnu.org/licenses/>.
+
 """Writes Packaging/THIRD-PARTY-NOTICES.txt from the licence and notice files of the exact packages that ship.
 
 Run after a publish whenever a package or the .NET version changes:

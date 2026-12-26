@@ -57,6 +57,7 @@ Decisions and their reasons are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Waiting for the owner
 
+- Priority set by the owner on 2026-12-26: a listing in the Free Software Directory. `Packaging/FreeSoftwareDirectory.html` has the form texts and what is missing.
 - Store submission of 2.0: Partner Center identity and the two capability requests. `unvirtualizedResources` needs Microsoft's approval; texts are in
   `STORE_SUBMISSION_NOTES.md`. If refused, remove it from the manifest and CursorSight opens the download page. Publish the new privacy policy first.
   The reviewer steps and screenshots still show 1.0.

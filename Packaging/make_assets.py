@@ -1,3 +1,7 @@
+# Copyright (C) 2026 Cubic Postcode
+# Part of CursorSight. Free software under the GNU General Public License, version 3 or (at your option) any later version.
+# There is no warranty. See the LICENSE file, or <https://www.gnu.org/licenses/>.
+
 """Draws the CursorSight logo and every Store/MSIX asset size. Run: python make_assets.py (needs Pillow)."""
 from PIL import Image, ImageDraw
 import os

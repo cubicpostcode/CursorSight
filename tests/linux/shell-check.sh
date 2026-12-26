@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Cubic Postcode
+# Part of CursorSight. Free software under the GNU General Public License, version 3 or (at your option) any later version.
+# There is no warranty. See the LICENSE file, or <https://www.gnu.org/licenses/>.
 # Starts the real CursorSight window and reads it back through AT-SPI, as a screen reader would.
 #   usage: run-integration.sh shell-check.sh <folder with the CursorSight program> [folder for a screenshot]
 set -euo pipefail

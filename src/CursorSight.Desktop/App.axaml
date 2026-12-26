@@ -1,3 +1,6 @@
+<!-- Copyright (C) 2026 Cubic Postcode
+     Part of CursorSight. Free software under the GNU General Public License, version 3 or (at your option) any later version.
+     There is no warranty. See the LICENSE file, or <https://www.gnu.org/licenses/>. -->
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="CursorSight.Desktop.App"

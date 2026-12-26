@@ -1,3 +1,7 @@
+# Copyright (C) 2026 Cubic Postcode
+# Part of CursorSight. Free software under the GNU General Public License, version 3 or (at your option) any later version.
+# There is no warranty. See the LICENSE file, or <https://www.gnu.org/licenses/>.
+
 # Opens CursorSight once on the real desktop, checks it through UI Automation as a screen reader would, and closes it.
 # It speaks, shows the rulers and moves the pointer briefly. It uses its own settings folder.
 #   usage: shell-check.ps1 -App <CursorSight.exe> -Settings <folder> [-Picture <file.png>]

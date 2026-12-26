@@ -15,7 +15,9 @@ Order: keep what Windows has, then GNU/Linux, then macOS. State and evidence are
 - GNU/Linux voice commands, offline. Candidate: Vosk (Apache-2.0).
 - Wayland through the desktop portals, always with the user's consent.
 - macOS: speech, screen capture, accessibility, shortcuts, each behind the system's own permission.
-- Free Software Directory entry, once GNU/Linux packages exist.
+- Free Software Directory entry. Its rule: on GNU/Linux, a program must be as good as or better than on Windows. So GNU/Linux voice commands, a released
+  GNU/Linux download and a trial with Orca come first. Ollama's archive for GNU/Linux contains NVIDIA's nonfree `libcudart`: leave it out when installing.
+  Texts for the form, and the state of each point: [Packaging/FreeSoftwareDirectory.html](Packaging/FreeSoftwareDirectory.html).
 
 ## Later
 

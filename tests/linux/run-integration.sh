@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Cubic Postcode
+# Part of CursorSight. Free software under the GNU General Public License, version 3 or (at your option) any later version.
+# There is no warranty. See the LICENSE file, or <https://www.gnu.org/licenses/>.
 # Runs the GNU/Linux integration tests in a private virtual X11 desktop, with its own D-Bus session, accessibility bus,
 # speech service and sound server. Nothing touches the user's real session.
 # CURSORSIGHT_COMPOSITOR=0 leaves out the compositor, as on some light desktops.
