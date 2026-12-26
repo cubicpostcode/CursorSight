@@ -50,6 +50,23 @@ internal sealed class FakeCapture(SKColor color) : IScreenCapture
     }
 }
 
+/// <summary>A drawn screen with a blue circle and the words "Save changes".</summary>
+internal sealed class DrawnCapture : IScreenCapture
+{
+    public SKBitmap? Capture(PixelRect region)
+    {
+        var b = new SKBitmap(new SKImageInfo(region.Width, region.Height, SKColorType.Bgra8888, SKAlphaType.Opaque));
+        using var canvas = new SKCanvas(b);
+        using var blue = new SKPaint { Color = SKColors.Blue, IsAntialias = true };
+        using var black = new SKPaint { Color = SKColors.Black, IsAntialias = true };
+        using var font = new SKFont(SKTypeface.Default, 40);
+        canvas.Clear(SKColors.White);
+        canvas.DrawCircle(region.Width / 2f, region.Height / 2f, 90, blue);
+        canvas.DrawText("Save changes", 60, 80, font, black);
+        return b;
+    }
+}
+
 internal sealed class FakeAccessibility : IAccessibilityProbe
 {
     public AccessibleElement? Element, Focused;
@@ -87,6 +104,7 @@ internal sealed class FakeSpeech : ISpeechOutput
 
     /// <summary>The next thing said, failing the test if nothing is said in time.</summary>
     public string Next() => _said.TryTake(out string? s, TimeSpan.FromSeconds(5)) ? s : throw new TimeoutException("Nothing was spoken.");
+    public bool TryNext(TimeSpan wait, out string? said) => _said.TryTake(out said, wait);
     public bool IsQuietFor(int ms) => !_said.TryTake(out _, ms);
 }
 

@@ -5,7 +5,8 @@ Enough to resume without earlier conversations. Results and gaps are in [PROJECT
 ## Resume here
 
 1. The owner tries 2.0 on Windows with a screen reader. So far only `tests/windows/shell-check.ps1` has used the window.
-2. With the owner's OK, try the guided setup with their real Ollama. Until then only `tests/linux/fake_ollama.py` and `VisionSetupTests` have run it.
+2. With the owner's OK, describe a real screen with their Ollama. `CURSORSIGHT_REAL_OLLAMA=<installed model>` and the test
+   `Real_Ollama_describes_a_drawn_picture` try a real model without a window, a screen picture or a download.
 3. Compare 2.0 with 1.0 feature by feature, and add tests for the Windows layer.
 4. Packages, then the rest of [ROADMAP.md](ROADMAP.md).
 

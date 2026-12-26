@@ -12,7 +12,7 @@ To continue the work, read [HANDOVER.md](HANDOVER.md).
 | macOS layer | First stage: pointer position, screens, pointer moves |
 | Avalonia app: window, menu, rulers, tray, settings, help | Done, first version |
 | CI on five systems | Done |
-| Guided Ollama setup | Done, tested with a fake server only |
+| Guided Ollama setup | Done. Tested with a fake server, and by hand with a real Ollama |
 | Packages, Wayland, Linux voice commands, rest of macOS | Not started |
 
 ## What was checked, and how
@@ -45,7 +45,7 @@ T = an automated test covers it on that system. B = built, not checked there by 
 | Screen capture for text, color and vision | B | T | – | – |
 | Text recognition engine | T | T | T (same build) | T, but no capture yet |
 | Guided setup for local vision AI (Ollama), fake server | T: steps, not the window | T | T: steps, not the window | T: steps, not the window |
-| Describing the screen with a real model | B | B | – | – |
+| Describing the screen with a real model | B: a drawn picture only, by hand | B | – | – |
 | Speech | B | T | B | – |
 | Position ticks and sounds | B | T | B | – |
 | Voice commands | B | – | – | – |
@@ -60,7 +60,11 @@ T = an automated test covers it on that system. B = built, not checked there by 
 ## Known problems
 
 - On Windows ARM64 the test machine keeps another window in front, so focus and keyboard use are checked on x64 only.
-- Vision AI in 2.0 has not been tried with a real Ollama. Unlike 1.0, Feature Status does not say which version of a model is installed.
+- Real Ollama 0.40.26 on the owner's PC (RTX 4050, 6 GB), 2026-12-26, with models already installed and a drawn picture:
+  `qwen3-vl:4b-instruct` was ready after 25 s and `gemma4:e4b` after 97 s, both from cold. The first sentence came 1 to 2 s later,
+  and both were right. The download, starting Ollama and a real screen have not been tried with a real Ollama.
+- What is under the pointer can interrupt the spoken setup messages. The status line keeps showing the progress.
+- Unlike 1.0, Feature Status does not say which version of a model is installed.
 - With the pointer on CursorSight's own Under pointer box, it reads its own changing text, and on Linux it does not name its own controls.
 - Feature Status is made at startup, so it does not notice a compositor that starts later. The rulers do.
 - ONNX Runtime 1.29 has no build for Intel Macs, so text recognition cannot work there.

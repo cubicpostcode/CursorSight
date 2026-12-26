@@ -235,6 +235,42 @@ public sealed class VisionSetupTests : IDisposable, IVisionSetupHost
         Assert.False(_setup.IsRunning);
     }
 
+    /// <summary>
+    /// Only by hand, and only with the owner's consent: set CURSORSIGHT_REAL_OLLAMA to an installed model. Every question
+    /// is answered with no, so nothing is started or downloaded, and the picture is drawn, not taken from the screen.
+    /// </summary>
+    [Fact]
+    public async Task Real_Ollama_describes_a_drawn_picture()
+    {
+        string model = Environment.GetEnvironmentVariable("CURSORSIGHT_REAL_OLLAMA") ?? string.Empty;
+        Assert.SkipWhen(model.Length == 0, "Needs CURSORSIGHT_REAL_OLLAMA");
+        var settings = new AppSettings { OllamaModel = model };
+        var speech = new FakeSpeech();
+        using var engine = new CursorSightEngine(new PlatformServices
+        {
+            Name = "Test",
+            Capabilities = new CapabilityReport(new Dictionary<Capability, CapabilityStatus> { [Capability.PointerTracking] = CapabilityStatus.Available }),
+            Pointer = new FakePointer(Screen) { Position = new PixelPoint(500, 500) }, Capture = new DrawnCapture(), Speech = speech
+        }, settings, _ => { }, new FakeOcr());
+        _answer = _ => false;
+        using var setup = new VisionSetup(engine, this);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        ITestOutputHelper? output = TestContext.Current.TestOutputHelper;
+        Task run = setup.RunAsync();
+        bool ready = false;
+        string description = string.Empty;
+        while (speech.TryNext(ready ? TimeSpan.FromSeconds(description.Length > 0 ? 3 : 60) : TimeSpan.FromSeconds(100), out string? said))
+        {
+            output?.WriteLine($"{clock.Elapsed.TotalSeconds:0.0} s: {said}");
+            if (ready) description += said + " ";
+            ready |= said!.Contains("Vision AI is ready", StringComparison.Ordinal);
+            if (!ready && said.Contains("stopped", StringComparison.Ordinal)) break;
+        }
+        await run;
+        Assert.Empty(_asked);
+        Assert.Contains("blue", description, StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public async Task Describing_without_vision_AI_offers_the_setup()
     {

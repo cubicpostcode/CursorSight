@@ -253,10 +253,13 @@ public sealed class VisionSetup(CursorSightEngine engine, IVisionSetupHost host)
     /// <summary>The very first load can take one or two minutes. Silence for that long sounds like a crash, so say what is going on.</summary>
     private async Task LoadAsync(CancellationToken ct)
     {
+        // Also in the status line, because moving the pointer replaces what is said.
+        Report("Loading the vision model");
         engine.Say("Getting the vision model ready. The first time can take a minute or two.");
         using var busy = new Timer(_ => engine.PlayWorking(), null, 1500, 1500);
-        using var calm = new Timer(_ => engine.Say("Still loading. The first start after a download is the slowest. After this, it takes seconds."), null, 30_000, Timeout.Infinite);
+        using var calm = new Timer(_ => engine.Say("Still loading. The first start is the slowest. After this, it is usually much quicker."), null, 30_000, 45_000);
         await Vision.WarmUpAsync(ct).ConfigureAwait(false);
+        Report(string.Empty);
     }
 
     private void Report(string text)
