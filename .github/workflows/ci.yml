@@ -1,0 +1,58 @@
+name: CI
+on:
+  push:
+    branches: [main, 'refactor/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: false
+# Standard runners only: they are free for public repositories.
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, tfm: net11.0-windows }
+          - { os: windows-11-arm, tfm: net11.0-windows }
+          - { os: ubuntu-24.04, tfm: net11.0 }
+          - { os: ubuntu-24.04-arm, tfm: net11.0 }
+          - { os: macos-latest, tfm: net11.0 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: |
+          dotnet build tests/CursorSight.Tests -c Release -f ${{ matrix.tfm }}
+          dotnet build src/CursorSight.Desktop -c Release -f ${{ matrix.tfm }}
+      - name: Unit tests
+        run: ./tests/CursorSight.Tests/bin/Release/${{ matrix.tfm }}/CursorSight.Tests
+      - name: Feature status
+        run: ./src/CursorSight.Desktop/bin/Release/${{ matrix.tfm }}/CursorSight --status
+      - name: GNU/Linux integration tests
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq xvfb openbox picom at-spi2-core speech-dispatcher speech-dispatcher-espeak-ng espeak-ng pulseaudio xdotool x11-utils imagemagick python3-gi gir1.2-gtk-3.0 gir1.2-atspi-2.0
+          chmod +x tests/linux/*.sh
+          for c in 1 0; do
+            export CURSORSIGHT_COMPOSITOR=$c
+            tests/linux/run-integration.sh "$PWD/tests/CursorSight.Tests/bin/Release/net11.0/CursorSight.Tests"
+            tests/linux/run-integration.sh "$PWD/tests/linux/shell-check.sh" "$PWD/src/CursorSight.Desktop/bin/Release/net11.0"
+          done
