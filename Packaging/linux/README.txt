@@ -11,7 +11,7 @@ Then start CursorSight from your applications menu. To remove it again:
   ./install.sh --remove
 
 What it needs
-- A desktop that uses X11, or Wayland with the RemoteDesktop portal version 2 and PipeWire. It is tested with GNOME 50.
+- A desktop that uses X11, or Wayland with the RemoteDesktop portal version 2 and PipeWire. It is tested with GNOME 48 and 50.
   On Wayland, your desktop asks for permission when CursorSight starts the first time: switch on "Allow Remote Interaction", then
   press Share. A second question is about the shortcuts: press Add. The rulers, edge wrap and the names of controls under the
   pointer are not available there. CursorSight reads the text under the pointer instead.

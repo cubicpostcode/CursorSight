@@ -16,7 +16,7 @@ To continue the work, read [HANDOVER.md](HANDOVER.md).
 | Store package (MSIX), Windows x64 | Done, tested as an installed package in CI. Not submitted |
 | GNU/Linux voice commands, offline, with the speech model included | Done. Not tried by a person |
 | GNU/Linux packages, x64 and ARM64: .deb and archive with installer | Done, installed on empty systems in CI. Not released |
-| Wayland, through the desktop portals | First version, tested with GNOME 50. No rulers, edge wrap or control names |
+| Wayland, through the desktop portals | First version, tested with GNOME 48 and 50. No rulers, edge wrap or control names |
 | Rest of macOS | Not started |
 
 ## What was checked, and how
@@ -28,7 +28,7 @@ Everything else below is automatic. Results: [CI runs](https://github.com/cubicp
 |---|---|---|---|---|
 | Windows x64 and ARM64 | Yes | 77: core, OCR, vision, 3 for the Windows layer | Yes, read back through UI Automation. Also opened on the owner's PC | Briefly, by the owner |
 | GNU/Linux X11, x64 and ARM64 | Yes | 86: core, OCR, vision, 11 integration | Yes, read back through AT-SPI | No |
-| GNU/Linux Wayland, GNOME 50 | Same build | 6 integration, besides the core | Yes, read back through AT-SPI | No |
+| GNU/Linux Wayland, GNOME 48 and 50, x64 and ARM64 | Same build | 6 integration, besides the core | Yes, read back through AT-SPI | No |
 | macOS ARM64 | Yes | 68: core, OCR, vision | No | No |
 | macOS x64 | Not tried | None | No | No |
 
@@ -76,7 +76,7 @@ T = an automated test covers it on that system. B = built, not checked there by 
 - GNU/Linux voice commands, tried with synthetic voices only, 2026-12-26: two natural-sounding Windows voices got 38 of 39 commands right, and the miss
   ("backspace") is fixed. Three robotic espeak-ng voices got 33 to 36. None of 25 ordinary sentences set off a command. A command said right after
   other talk, without a pause, is ignored. English only. Real people, accents, noise and microphones have not been tried.
-- Wayland, tried 2026-12-26 on GNOME 50 without a screen: one screen at 100%, one GTK 3 app. The permission is asked for once and remembered.
+- Wayland, tried 2026-12-26 on GNOME 48 and 50 without a screen: one screen at 100%, one GTK 3 app. The permission is asked for once and remembered.
   Not tried: KDE, several or scaled screens, a real graphics card, what happens after the screen was locked, and a person using it.
   GNOME has no way to tell an app that a mouse button is held down, so CursorSight may speak while something is dragged.
 - GNU/Linux packages: installed in empty containers in CI on 2026-12-26, x64 and ARM64: Debian 12 and 13, Ubuntu 22.04, 24.04 and 26.04. Both the .deb and the archive
