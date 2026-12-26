@@ -4,7 +4,7 @@ Enough to resume without earlier conversations. Results and gaps are in [PROJECT
 
 ## Resume here
 
-1. The owner tries 2.0 on Windows with a screen reader. The window has never been opened there, only built and asked for its status.
+1. The owner tries 2.0 on Windows with a screen reader. So far only `tests/windows/shell-check.ps1` has used the window.
 2. Bring back the guided Ollama setup (reference: `legacy/CursorSight.Wpf/Views/MainWindow.xaml.cs`). Test it with a fake server.
 3. Compare 2.0 with 1.0 feature by feature, and add tests for the Windows layer.
 4. Packages, then the rest of [ROADMAP.md](ROADMAP.md).
@@ -29,6 +29,9 @@ speech-dispatcher, espeak-ng, pulseaudio, xdotool, x11-utils and python3-gi with
 
 Repeat both with `CURSORSIGHT_COMPOSITOR=0`. CI does all of this on every push to `refactor/**` (`.github/workflows/ci.yml`),
 on standard runners, which are free for public repositories.
+
+`tests/windows/shell-check.ps1` opens the real window, speaks and moves the pointer. Leave the mouse alone while it runs, and ask the owner
+before running it on their PC. `--settings <folder>` keeps it away from their own settings.
 
 Traps: `xdotool key F10` sends Alt+F10 under Xvfb, so use key code 76. The AT-SPI client library remembers old states, so look
 again from a new process. After changing packages, run `dotnet restore --force-evaluate` and commit the lock files.

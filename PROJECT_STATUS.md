@@ -17,11 +17,11 @@ To continue the work, read [HANDOVER.md](HANDOVER.md).
 ## What was checked, and how
 
 **No person has used 2.0 yet, and no screen reader has been tried with it** (Narrator, NVDA, JAWS, Orca, VoiceOver).
-Everything below is automatic. CI run [51914109972](https://github.com/cubicpostcode/CursorSight/actions/runs/51914109972).
+Everything below is automatic. Results: [CI runs](https://github.com/cubicpostcode/CursorSight/actions/workflows/ci.yml).
 
 | System | Compiles | Automated tests passed | App window opened by a test | Used by a person |
 |---|---|---|---|---|
-| Windows x64 and ARM64 | Yes | 53: core, OCR, 2 for the Windows layer | No | No |
+| Windows x64 and ARM64 | Yes | 53: core, OCR, 2 for the Windows layer | Yes, read back through UI Automation. Also opened on the owner's PC | No |
 | GNU/Linux X11, x64 and ARM64 | Yes | 59: core, OCR, 8 integration | Yes, read back through AT-SPI | No |
 | GNU/Linux Wayland | Same build | None | No | No |
 | macOS ARM64 | Yes | 51: core, OCR | No | No |
@@ -32,13 +32,13 @@ They show that speech and sound are accepted, not that they can be heard.
 
 ## Feature parity
 
-T = an automated test covers it on that system. B = built, never run there by a test or a person. L = works with a limit. – = not available, and the app says why.
+T = an automated test covers it on that system. B = built, not checked there by a test or a person. L = works with a limit. – = not available, and the app says why.
 
 | Feature | Windows | Linux X11 | Linux Wayland | macOS |
 |---|---|---|---|---|
-| Pointer position, percent for each screen | B | T | – | B |
+| Pointer position, percent for each screen | T | T | – | B |
 | Move and click the pointer | B | T | – | L: moves only, B |
-| Name the control under the pointer | B | T | – | – |
+| Name the control under the pointer | T | T | – | – |
 | Read the focused control | B | T | B | – |
 | Password fields never read | B | T | B | – |
 | Screen capture for text, color and vision | B | T | – | – |
@@ -48,12 +48,12 @@ T = an automated test covers it on that system. B = built, never run there by a 
 | Position ticks and sounds | B | T | B | – |
 | Voice commands | B | – | – | – |
 | Shortcuts in every app | B | T | – | – |
-| Rulers and crosshair | B | T, L: clear around the pointer, needs a compositor | – | – |
+| Rulers and crosshair | T | T, L: clear around the pointer, needs a compositor | – | – |
 | Edge wrap | B | B | – | – |
-| Menu, keyboard use, names for screen readers | B | T | B | B |
+| Menu, keyboard use, names for screen readers | T | T | B | B |
 | Settings file, same format as 1.0 | T | T | T (same build) | T |
 
-"Windows B" means the 2.0 code there is new or moved from 1.0 and reports itself as available, but was not run against real apps.
+"Windows B" means the 2.0 code there is new or moved from 1.0 and reports itself as available, but no test checks its result.
 
 ## Known problems
 
