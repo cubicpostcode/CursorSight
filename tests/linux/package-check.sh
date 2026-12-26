@@ -32,6 +32,8 @@ case "$ID:$VERSION_ID" in debian:13 | ubuntu:26.04)
   apt-get install -yq --no-install-recommends gnome-shell xwayland xdg-desktop-portal xdg-desktop-portal-gnome xdg-desktop-portal-gtk gnome-control-center pipewire pipewire-pulse wireplumber dbus libglib2.0-bin fonts-dejavu-core adwaita-icon-theme libcap2-bin >/tmp/apt.log 2>&1 || { tail -20 /tmp/apt.log; exit 1; }
   setcap -r "$(command -v gnome-shell)" 2>/dev/null || true # A container may not give it the priority it asks for.
   mkdir -p /tmp/.X11-unix; chmod 1777 /tmp/.X11-unix
+  # GNOME needs the system bus, which containers do not start.
+  mkdir -p /run/dbus; [ -S /run/dbus/system_bus_socket ] || dbus-daemon --system --fork --nopidfile
   su person -c "LIMIT=90 '$tests/run-wayland.sh' bash '$tests/wayland-shell-check.sh' /usr/lib/cursorsight" > /tmp/wayland.log 2>&1 || { tail -60 /tmp/wayland.log; exit 1; }
   grep -q 'Wayland shell check passed' /tmp/wayland.log; ok 'Wayland: permission, window, second start'
   rm -f /tmp/.X11-unix/*

@@ -39,7 +39,7 @@ gdbus call --session -d org.gnome.Shell -o /org/gnome/Shell -m org.freedesktop.D
 sleep 1
 status=0
 timeout "${LIMIT:-100}" "$@" || status=$?
-if [ $status -ne 0 ]; then echo "--- GNOME"; tail -n 15 "$WORK/shell.log"; echo "--- PipeWire"; tail -n 5 "$WORK/pipewire.log"; cat "$WORK/sample.err"; fi
+if [ $status -ne 0 ]; then echo "--- GNOME"; tail -n 40 "$WORK/shell.log"; echo "--- PipeWire"; tail -n 5 "$WORK/pipewire.log"; cat "$WORK/sample.err"; fi
 kill $(jobs -p) 2> /dev/null || true
 pkill -f "$XDG_RUNTIME_DIR/speech-dispatcher" 2> /dev/null || true
 exit $status
