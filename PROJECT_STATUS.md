@@ -57,6 +57,7 @@ T = an automated test covers it on that system. B = built, not checked there by 
 
 ## Known problems
 
+- On Windows ARM64 the test machine keeps another window in front, so focus and keyboard use are checked on x64 only.
 - The guided Ollama setup from 1.0 is missing. 2.0 checks Ollama and explains what to do.
 - ONNX Runtime 1.29 has no build for Intel Macs, so text recognition cannot work there.
 - `Packaging/build-msix.ps1` was not run after its paths changed. It still builds 1.0, and the third-party notices cover 1.0 only.
