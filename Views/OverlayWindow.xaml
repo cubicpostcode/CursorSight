@@ -1,0 +1,26 @@
+<Window x:Class="CursorSight.Views.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CursorSight Overlay"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        Focusable="False"
+        IsHitTestVisible="False"
+        IsTabStop="False"
+        Left="0" Top="0" Width="800" Height="600"
+        AutomationProperties.Name="CursorSight visual ruler overlay">
+    <Grid IsHitTestVisible="False">
+        <Canvas x:Name="RulerCanvas" IsHitTestVisible="False" SnapsToDevicePixels="True" />
+        <Canvas x:Name="CrosshairCanvas" IsHitTestVisible="False" SnapsToDevicePixels="True">
+            <Path x:Name="CrossVShadow" Stroke="Black" IsHitTestVisible="False" />
+            <Path x:Name="CrossHShadow" Stroke="Black" IsHitTestVisible="False" />
+            <Path x:Name="CrossV" IsHitTestVisible="False" />
+            <Path x:Name="CrossH" IsHitTestVisible="False" />
+        </Canvas>
+    </Grid>
+</Window>

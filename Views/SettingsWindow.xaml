@@ -1,0 +1,229 @@
+<Window x:Class="CursorSight.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CursorSight Settings"
+        Width="640" Height="600" MinWidth="520" MinHeight="460"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        FontSize="15"
+        AutomationProperties.Name="CursorSight settings">
+    <Window.Resources>
+        <Style TargetType="Label">
+            <Setter Property="Margin" Value="0,8,0,0" />
+            <Setter Property="Padding" Value="0,2" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Margin" Value="0,8,0,0" />
+        </Style>
+        <Style TargetType="Slider">
+            <Setter Property="Margin" Value="0,2,0,0" />
+            <Setter Property="IsSnapToTickEnabled" Value="True" />
+            <Setter Property="AutoToolTipPlacement" Value="TopLeft" />
+        </Style>
+        <Style x:Key="ValueText" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+        </Style>
+        <Style TargetType="Expander">
+            <Setter Property="Margin" Value="0,16,0,0" />
+        </Style>
+        <Style x:Key="HintText" TargetType="TextBox">
+            <Setter Property="Margin" Value="0,4,0,0" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="MinWidth" Value="90" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Margin="12">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button x:Name="ResetButton" Content="_Reset to Defaults" Click="Reset_Click" TabIndex="100"
+                    AutomationProperties.Name="Reset to defaults" />
+            <Button x:Name="CloseButton" Content="_Close" IsCancel="True" Click="Close_Click" TabIndex="101"
+                    AutomationProperties.Name="Close settings" Margin="0" />
+        </StackPanel>
+
+        <TabControl x:Name="Tabs" TabIndex="1" AutomationProperties.Name="Settings categories">
+            <!-- ============================================================ Tracking & Input -->
+            <TabItem Header="_Tracking &amp; Input" AutomationProperties.Name="Tracking and input">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                    <StackPanel>
+                        <Label Content="_Microphone" Target="{Binding ElementName=MicCombo}" />
+                        <ComboBox x:Name="MicCombo" AutomationProperties.Name="Microphone" SelectionChanged="Combo_SelectionChanged">
+                            <ComboBoxItem Content="Off" Tag="Off" />
+                            <ComboBoxItem Content="Push to talk: press Ctrl+Alt+Space, then speak (recommended)" Tag="PushToTalk" />
+                            <ComboBoxItem Content="Always listening (best with a headset)" Tag="AlwaysListening" />
+                        </ComboBox>
+
+                        <Label Content="_Edge wrap" Target="{Binding ElementName=WrapCombo}" />
+                        <ComboBox x:Name="WrapCombo" AutomationProperties.Name="Edge wrap" SelectionChanged="Combo_SelectionChanged">
+                            <ComboBoxItem Content="Off" Tag="Off" />
+                            <ComboBoxItem Content="Left and right edges: push past one side, come back on the other" Tag="LeftRight" />
+                            <ComboBoxItem Content="All edges" Tag="AllEdges" />
+                        </ComboBox>
+
+                        <Label Content="_Dwell time" Target="{Binding ElementName=DwellSlider}" />
+                        <Slider x:Name="DwellSlider" Minimum="100" Maximum="2000" TickFrequency="50" SmallChange="50" LargeChange="250"
+                                AutomationProperties.Name="Dwell time in milliseconds" ValueChanged="Slider_ValueChanged" />
+                        <TextBlock Style="{StaticResource ValueText}" Text="{Binding Value, ElementName=DwellSlider, StringFormat={}{0:0} ms}" />
+
+                        <Expander x:Name="TrackingAdvanced" Header="_Advanced" AutomationProperties.Name="Advanced tracking settings">
+                            <StackPanel Margin="12,0,0,0">
+                                <Label Content="_Capture box size" Target="{Binding ElementName=CaptureSlider}" />
+                                <Slider x:Name="CaptureSlider" Minimum="100" Maximum="768" TickFrequency="10" SmallChange="10" LargeChange="50"
+                                        AutomationProperties.Name="Capture box size in pixels" ValueChanged="Slider_ValueChanged" />
+                                <TextBlock Style="{StaticResource ValueText}" Text="{Binding Value, ElementName=CaptureSlider, StringFormat={}{0:0} px}" />
+
+                                <Label Content="_Pixel-diff sensitivity threshold" Target="{Binding ElementName=DiffSlider}" />
+                                <Slider x:Name="DiffSlider" Minimum="1" Maximum="50" TickFrequency="1" SmallChange="1" LargeChange="5"
+                                        AutomationProperties.Name="Pixel difference threshold, percent of screen area changed before re-reading"
+                                        ValueChanged="Slider_ValueChanged" />
+                                <TextBlock Style="{StaticResource ValueText}" Text="{Binding Value, ElementName=DiffSlider, StringFormat={}{0:0}% of the box must change before re-reading}" />
+
+                                <Label Content="P_oll interval" Target="{Binding ElementName=PollSlider}" />
+                                <Slider x:Name="PollSlider" Minimum="20" Maximum="200" TickFrequency="10" SmallChange="10" LargeChange="50"
+                                        AutomationProperties.Name="Poll interval in milliseconds" ValueChanged="Slider_ValueChanged" />
+                                <TextBlock Style="{StaticResource ValueText}" Text="{Binding Value, ElementName=PollSlider, StringFormat={}{0:0} ms}" />
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============================================================ Rulers & Clues -->
+            <TabItem Header="_Rulers &amp; Clues" AutomationProperties.Name="Rulers and clues">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                    <StackPanel>
+                        <CheckBox x:Name="ShowRulersCheck" Content="Show _visual rulers" AutomationProperties.Name="Show visual rulers" Click="Check_Click" />
+                        <CheckBox x:Name="ShowCrosshairCheck" Content="Show cross_hair" AutomationProperties.Name="Show crosshair" Click="Check_Click" />
+                        <CheckBox x:Name="HideCaptureCheck" Content="Hide rulers from screenshots and screen _sharing"
+                                  AutomationProperties.Name="Hide rulers from screenshots and screen sharing" Click="Check_Click" />
+                        <TextBox Style="{StaticResource HintText}" AutomationProperties.Name="About hiding rulers"
+                                 Text="On (recommended): rulers never appear in screenshots, recordings or meetings, and never get in the way of what CursorSight reads. Turn it off if a sighted helper should see the rulers in a shared screen, or if they are missing in Windows Magnifier. While off, the crosshair can show up in what CursorSight reads." />
+
+                        <Label Content="Coordinate c_lues" Target="{Binding ElementName=ClueCombo}" />
+                        <ComboBox x:Name="ClueCombo" AutomationProperties.Name="Coordinate clues" SelectionChanged="Combo_SelectionChanged">
+                            <ComboBoxItem Content="Both (X &amp; Y %)" Tag="Both" />
+                            <ComboBoxItem Content="X% only" Tag="XOnly" />
+                            <ComboBoxItem Content="Y% only" Tag="YOnly" />
+                            <ComboBoxItem Content="Off" Tag="Off" />
+                        </ComboBox>
+
+                        <Label Content="_Grid step" Target="{Binding ElementName=GridCombo}" />
+                        <ComboBox x:Name="GridCombo" AutomationProperties.Name="Grid step percent" SelectionChanged="Combo_SelectionChanged">
+                            <ComboBoxItem Content="5%" Tag="5" />
+                            <ComboBoxItem Content="10%" Tag="10" />
+                            <ComboBoxItem Content="20%" Tag="20" />
+                            <ComboBoxItem Content="25%" Tag="25" />
+                        </ComboBox>
+
+                        <Label Content="Line _thickness" Target="{Binding ElementName=ThicknessSlider}" />
+                        <Slider x:Name="ThicknessSlider" Minimum="1" Maximum="8" TickFrequency="0.5" SmallChange="0.5" LargeChange="1"
+                                AutomationProperties.Name="Line thickness" ValueChanged="Slider_ValueChanged" />
+                        <TextBlock Style="{StaticResource ValueText}" Text="{Binding Value, ElementName=ThicknessSlider, StringFormat={}{0:0.0} px}" />
+
+                        <Label Content="_Opacity" Target="{Binding ElementName=OpacitySlider}" />
+                        <Slider x:Name="OpacitySlider" Minimum="10" Maximum="100" TickFrequency="5" SmallChange="5" LargeChange="10"
+                                AutomationProperties.Name="Ruler opacity percent" ValueChanged="Slider_ValueChanged" />
+                        <TextBlock Style="{StaticResource ValueText}" Text="{Binding Value, ElementName=OpacitySlider, StringFormat={}{0:0}%}" />
+
+                        <Label Content="High-contrast co_lor" Target="{Binding ElementName=ColorCombo}" />
+                        <ComboBox x:Name="ColorCombo" AutomationProperties.Name="High-contrast ruler color" SelectionChanged="Combo_SelectionChanged">
+                            <ComboBoxItem Content="Orange for X, sky blue for Y (recommended)" Tag="AxisColors" />
+                            <ComboBoxItem Content="Cyan" Tag="Cyan" />
+                            <ComboBoxItem Content="Lime" Tag="Lime" />
+                            <ComboBoxItem Content="White" Tag="White" />
+                            <ComboBoxItem Content="Magenta" Tag="Magenta" />
+                        </ComboBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============================================================ Audio & Speech -->
+            <TabItem Header="_Audio &amp; Speech" AutomationProperties.Name="Audio and speech">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                    <StackPanel>
+                        <CheckBox x:Name="SpeechCheck" Content="Enable _speech output" AutomationProperties.Name="Enable speech output" Click="Check_Click" />
+
+                        <Label Content="_Voice" Target="{Binding ElementName=VoiceCombo}" />
+                        <ComboBox x:Name="VoiceCombo" AutomationProperties.Name="Voice" SelectionChanged="Combo_SelectionChanged" />
+
+                        <Label Content="Speech _rate" Target="{Binding ElementName=RateSlider}" />
+                        <Slider x:Name="RateSlider" Minimum="-5" Maximum="5" TickFrequency="1" SmallChange="1" LargeChange="1"
+                                AutomationProperties.Name="Speech rate, minus 5 to plus 5" ValueChanged="Slider_ValueChanged" />
+                        <TextBlock Style="{StaticResource ValueText}" Text="{Binding Value, ElementName=RateSlider, StringFormat={}{0:+0;-0;0}}" />
+
+                        <Label Content="Vol_ume" Target="{Binding ElementName=VolumeSlider}" />
+                        <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" TickFrequency="5" SmallChange="5" LargeChange="10"
+                                AutomationProperties.Name="Speech volume" ValueChanged="Slider_ValueChanged" />
+                        <TextBlock Style="{StaticResource ValueText}" Text="{Binding Value, ElementName=VolumeSlider, StringFormat={}{0:0}}" />
+
+                        <CheckBox x:Name="PitchCheck" Content="Enable SSML Y-axis _pitch mapping" AutomationProperties.Name="Enable SSML Y-axis pitch mapping" Click="Check_Click" />
+                        <CheckBox x:Name="TicksCheck" Content="Enable boundary audio tic_ks" AutomationProperties.Name="Enable boundary audio ticks" Click="Check_Click" />
+
+                        <Label Content="Audio tick v_olume" Target="{Binding ElementName=TickSlider}" />
+                        <Slider x:Name="TickSlider" Minimum="0" Maximum="100" TickFrequency="5" SmallChange="5" LargeChange="10"
+                                AutomationProperties.Name="Audio tick volume" ValueChanged="Slider_ValueChanged" />
+                        <TextBlock Style="{StaticResource ValueText}" Text="{Binding Value, ElementName=TickSlider, StringFormat={}{0:0}}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============================================================ Vision Tiers -->
+            <TabItem x:Name="VisionTab" Header="_Vision Tiers" AutomationProperties.Name="Vision tiers">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                    <StackPanel>
+                        <Button x:Name="SetUpButton" Content="_Set Up Vision AI (guided)..." Click="SetUp_Click" HorizontalAlignment="Left"
+                                AutomationProperties.Name="Set up vision AI, guided" />
+                        <TextBox Style="{StaticResource HintText}" AutomationProperties.Name="About vision AI setup"
+                                 Text="Vision AI describes pictures, icons and anything without text. It runs on this PC with the free Ollama app, so your screen never leaves the computer. The guided setup starts Ollama, picks the right model for this PC, downloads it once and checks that it works." />
+
+                        <CheckBox x:Name="OllamaCheck" Content="Use vision _AI (Ollama, local only)" AutomationProperties.Name="Use vision AI, Ollama, local only" Click="Check_Click" />
+                        <CheckBox x:Name="AutoDescribeCheck" Content="Auto-describe on long _dwell" AutomationProperties.Name="Auto-describe on long dwell" Click="Check_Click" />
+
+                        <Label Content="_Long dwell delay" Target="{Binding ElementName=LongDwellSlider}" />
+                        <Slider x:Name="LongDwellSlider" Minimum="600" Maximum="5000" TickFrequency="100" SmallChange="100" LargeChange="500"
+                                AutomationProperties.Name="Long dwell delay in milliseconds" ValueChanged="Slider_ValueChanged" />
+                        <TextBlock Style="{StaticResource ValueText}" Text="{Binding Value, ElementName=LongDwellSlider, StringFormat={}{0:0} ms}" />
+
+                        <Label Content="Vision _model" Target="{Binding ElementName=ModelCombo}" />
+                        <ComboBox x:Name="ModelCombo" IsEditable="True" AutomationProperties.Name="Vision model"
+                                  SelectionChanged="Model_SelectionChanged" LostFocus="Model_LostFocus" />
+                        <TextBox x:Name="ModelHint" Style="{StaticResource HintText}" AutomationProperties.Name="About this model" />
+
+                        <Label Content="Ollama _address" Target="{Binding ElementName=EndpointBox}" />
+                        <TextBox x:Name="EndpointBox" AutomationProperties.Name="Ollama endpoint URL" LostFocus="Endpoint_LostFocus" KeyDown="Endpoint_KeyDown" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button x:Name="TestButton" Content="_Test Connection" Click="Test_Click" AutomationProperties.Name="Test Ollama connection" />
+                            <Button x:Name="DownloadButton" Content="Do_wnload Model" Click="Download_Click" AutomationProperties.Name="Download selected Ollama model" />
+                        </StackPanel>
+                        <ProgressBar x:Name="PullProgress" Height="18" Minimum="0" Maximum="100" Margin="0,10,0,0"
+                                     AutomationProperties.Name="Model download progress" Visibility="Collapsed" />
+                        <TextBox x:Name="OllamaStatusText" Margin="0,8,0,0" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0"
+                                 Background="Transparent" AutomationProperties.Name="Ollama status"
+                                 Text="Ollama is only contacted when you set up or use vision AI, press Test Connection or Download Model, or open Feature Status." />
+
+                        <Expander x:Name="VisionAdvanced" Header="Ad_vanced: reading tiers" AutomationProperties.Name="Advanced reading tiers">
+                            <StackPanel Margin="12,0,0,0">
+                                <TextBox Style="{StaticResource HintText}" AutomationProperties.Name="About reading tiers"
+                                         Text="CursorSight tries each tier in order and stops at the first answer. Keep all on unless you are troubleshooting." />
+                                <CheckBox x:Name="UiaCheck" Content="Tier 1: _UI Automation (control names)" AutomationProperties.Name="Tier 1, UI Automation" Click="Check_Click" />
+                                <CheckBox x:Name="OcrCheck" Content="Tier 2: _OCR (text in pictures)" AutomationProperties.Name="Tier 2, OCR" Click="Check_Click" />
+                                <CheckBox x:Name="ColorCheck" Content="Tier 3: _Color and contrast" AutomationProperties.Name="Tier 3, color and contrast" Click="Check_Click" />
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

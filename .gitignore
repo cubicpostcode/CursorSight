@@ -1,0 +1,15 @@
+﻿## .NET / Visual Studio
+bin/
+obj/
+publish/
+*.user
+*.suo
+.vs/
+.vscode/
+
+## Temporary / helper files
+create-readme.ps1
+
+## Optional: keep these out for now (you can remove these lines later if you want them in the repo)
+Audit-MD/
+Drafts/

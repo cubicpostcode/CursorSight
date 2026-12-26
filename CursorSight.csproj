@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>CursorSight</RootNamespace>
+    <AssemblyName>CursorSight</AssemblyName>
+    <AssemblyTitle>CursorSight</AssemblyTitle>
+    <Product>CursorSight</Product>
+    <Description>Real-time cursor identification, coordinate rulers and voice navigation for blind and low-vision users.</Description>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <!-- Shipped binaries must not contain the build machine's folder (and Windows user name). Source and debug paths are
+         recorded as /_/..., and the debug info is embedded so error.log stack traces still show file and line numbers. -->
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)\=/_/</PathMap>
+    <DebugType>embedded</DebugType>
+    <ApplicationIcon>CursorSight.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Packaging sources (logo generator, MSIX output) are not part of the app. -->
+    <None Remove="Packaging\**" />
+    <Compile Remove="Packaging\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="RapidOcrNet" Version="4.2.0" />
+    <PackageReference Include="System.Speech" Version="10.0.0" />
+  </ItemGroup>
+
+</Project>

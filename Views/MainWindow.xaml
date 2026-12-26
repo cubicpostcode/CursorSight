@@ -1,0 +1,164 @@
+<Window x:Class="CursorSight.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CursorSight"
+        Width="720" Height="460" MinWidth="480" MinHeight="320"
+        WindowStartupLocation="CenterScreen"
+        AutomationProperties.Name="CursorSight main window">
+    <Window.Resources>
+        <Style x:Key="ReadoutLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF56B4E9" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Margin" Value="0,10,0,2" />
+        </Style>
+        <Style x:Key="ReadoutValue" TargetType="TextBox">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="Black" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="IsReadOnlyCaretVisible" Value="True" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <Menu x:Name="MainMenu" DockPanel.Dock="Top" FontSize="15" TabIndex="0"
+              AutomationProperties.Name="Main menu">
+            <MenuItem x:Name="FileMenu" Header="_File" AutomationProperties.Name="File">
+                <MenuItem x:Name="PauseMenuItem" Header="_Pause / Resume Tracking" InputGestureText="Ctrl+P"
+                          IsCheckable="False" Click="PauseResume_Click" AutomationProperties.Name="Pause or resume tracking" />
+                <MenuItem Header="_Minimize to Tray" Click="MinimizeToTray_Click" AutomationProperties.Name="Minimize to tray" />
+                <MenuItem Header="_Reset All Settings" Click="ResetAll_Click" AutomationProperties.Name="Reset all settings" />
+                <Separator />
+                <MenuItem Header="E_xit" InputGestureText="Alt+F4" Click="Exit_Click" AutomationProperties.Name="Exit" />
+            </MenuItem>
+
+            <MenuItem Header="_Rulers" AutomationProperties.Name="Rulers">
+                <MenuItem x:Name="ShowRulersItem" Header="Show _Visual Rulers" IsCheckable="True" Click="Toggle_Click" Tag="ShowRulers"
+                          AutomationProperties.Name="Show visual rulers" />
+                <MenuItem x:Name="ShowCrosshairItem" Header="Show _Crosshair" IsCheckable="True" Click="Toggle_Click" Tag="ShowCrosshair"
+                          AutomationProperties.Name="Show crosshair" />
+                <MenuItem x:Name="AudioTicksItem" Header="_Audio Boundary Ticks" IsCheckable="True" Click="Toggle_Click" Tag="AudioTicks"
+                          AutomationProperties.Name="Audio boundary ticks" />
+                <MenuItem x:Name="ClueMenu" Header="Coordinate C_lues" AutomationProperties.Name="Coordinate clues">
+                    <MenuItem Header="_Both (X &amp; Y %)" IsCheckable="True" Tag="Both" Click="ClueMode_Click" AutomationProperties.Name="Both X and Y percent" />
+                    <MenuItem Header="_X% Only" IsCheckable="True" Tag="XOnly" Click="ClueMode_Click" AutomationProperties.Name="X percent only" />
+                    <MenuItem Header="_Y% Only" IsCheckable="True" Tag="YOnly" Click="ClueMode_Click" AutomationProperties.Name="Y percent only" />
+                    <MenuItem Header="_Off" IsCheckable="True" Tag="Off" Click="ClueMode_Click" AutomationProperties.Name="Coordinate clues off" />
+                </MenuItem>
+                <MenuItem x:Name="GridStepMenu" Header="_Grid Step" AutomationProperties.Name="Grid step">
+                    <MenuItem Header="_5%" IsCheckable="True" Tag="5" Click="GridStep_Click" AutomationProperties.Name="5 percent" />
+                    <MenuItem Header="_10%" IsCheckable="True" Tag="10" Click="GridStep_Click" AutomationProperties.Name="10 percent" />
+                    <MenuItem Header="2_0%" IsCheckable="True" Tag="20" Click="GridStep_Click" AutomationProperties.Name="20 percent" />
+                    <MenuItem Header="_25%" IsCheckable="True" Tag="25" Click="GridStep_Click" AutomationProperties.Name="25 percent" />
+                </MenuItem>
+                <MenuItem x:Name="EdgeWrapMenu" Header="Edge _Wrap" AutomationProperties.Name="Edge wrap">
+                    <MenuItem Header="_Off" IsCheckable="True" Tag="Off" Click="EdgeWrap_Click" AutomationProperties.Name="Edge wrap off" />
+                    <MenuItem Header="_Left and Right Edges" IsCheckable="True" Tag="LeftRight" Click="EdgeWrap_Click"
+                              AutomationProperties.Name="Wrap at left and right edges" />
+                    <MenuItem Header="_All Edges" IsCheckable="True" Tag="AllEdges" Click="EdgeWrap_Click" AutomationProperties.Name="Wrap at all edges" />
+                </MenuItem>
+            </MenuItem>
+
+            <MenuItem Header="_Vision" AutomationProperties.Name="Vision">
+                <MenuItem Header="_Set Up Vision AI (Guided)..." Click="SetUpVision_Click"
+                          AutomationProperties.Name="Set up vision AI, guided" />
+                <Separator />
+                <MenuItem x:Name="UiaItem" Header="Enable _UI Automation" IsCheckable="True" Click="Toggle_Click" Tag="EnableUia"
+                          AutomationProperties.Name="Enable UI Automation" />
+                <MenuItem x:Name="OcrItem" Header="Enable _OCR (RapidOcrNet)" IsCheckable="True" Click="Toggle_Click" Tag="EnableOcr"
+                          AutomationProperties.Name="Enable OCR" />
+                <MenuItem x:Name="ColorItem" Header="Enable _Color/Contrast Fallback" IsCheckable="True" Click="Toggle_Click" Tag="EnableColorFallback"
+                          AutomationProperties.Name="Enable color and contrast fallback" />
+                <MenuItem x:Name="OllamaItem" Header="Enable Ollama _Vision AI" IsCheckable="True" Click="Toggle_Click" Tag="EnableOllama"
+                          AutomationProperties.Name="Enable Ollama Vision AI" />
+                <Separator />
+                <MenuItem Header="_Describe Under Cursor Now" InputGestureText="Ctrl+D" Click="Describe_Click"
+                          AutomationProperties.Name="Describe under cursor now" />
+                <MenuItem Header="Download _Model Only..." Click="PullModel_Click" AutomationProperties.Name="Download vision model only" />
+                <MenuItem Header="_Get Ollama (Opens Website)" Click="GetOllama_Click" AutomationProperties.Name="Get Ollama, opens website" />
+                <Separator />
+                <MenuItem x:Name="CaptureBoxMenu" Header="Capture _Box Size" AutomationProperties.Name="Capture box size">
+                    <MenuItem Header="_150px" IsCheckable="True" Tag="150" Click="CaptureBox_Click" AutomationProperties.Name="150 pixels" />
+                    <MenuItem Header="_250px" IsCheckable="True" Tag="250" Click="CaptureBox_Click" AutomationProperties.Name="250 pixels" />
+                    <MenuItem Header="_350px" IsCheckable="True" Tag="350" Click="CaptureBox_Click" AutomationProperties.Name="350 pixels" />
+                    <MenuItem Header="_512px" IsCheckable="True" Tag="512" Click="CaptureBox_Click" AutomationProperties.Name="512 pixels" />
+                </MenuItem>
+                <MenuItem x:Name="DwellMenu" Header="D_well Delay" AutomationProperties.Name="Dwell delay">
+                    <MenuItem Header="_150ms" IsCheckable="True" Tag="150" Click="Dwell_Click" AutomationProperties.Name="150 milliseconds" />
+                    <MenuItem Header="_250ms" IsCheckable="True" Tag="250" Click="Dwell_Click" AutomationProperties.Name="250 milliseconds" />
+                    <MenuItem Header="_400ms" IsCheckable="True" Tag="400" Click="Dwell_Click" AutomationProperties.Name="400 milliseconds" />
+                    <MenuItem Header="_600ms" IsCheckable="True" Tag="600" Click="Dwell_Click" AutomationProperties.Name="600 milliseconds" />
+                </MenuItem>
+            </MenuItem>
+
+            <MenuItem Header="V_oice" AutomationProperties.Name="Voice">
+                <MenuItem x:Name="SpeechItem" Header="Enable _Speech Output" IsCheckable="True" Click="Toggle_Click" Tag="EnableSpeech"
+                          AutomationProperties.Name="Enable speech output" />
+                <MenuItem x:Name="MicrophoneMenu" Header="_Microphone" AutomationProperties.Name="Microphone">
+                    <MenuItem Header="_Off" IsCheckable="True" Tag="Off" Click="Microphone_Click" AutomationProperties.Name="Microphone off" />
+                    <MenuItem x:Name="PushToTalkItem" Header="_Push to Talk (Ctrl+Alt+Space)" IsCheckable="True" Tag="PushToTalk" Click="Microphone_Click"
+                              AutomationProperties.Name="Push to talk, Control Alt Space" />
+                    <MenuItem Header="_Always Listening (best with a headset)" IsCheckable="True" Tag="AlwaysListening" Click="Microphone_Click"
+                              AutomationProperties.Name="Always listening, best with a headset" />
+                </MenuItem>
+                <MenuItem x:Name="TalkNowItem" Header="_Talk Now" InputGestureText="Ctrl+Alt+Space" Click="TalkNow_Click" AutomationProperties.Name="Talk now" />
+                <MenuItem x:Name="PitchItem" Header="_Pitch-Map Y Axis (SSML)" IsCheckable="True" Click="Toggle_Click" Tag="PitchMapYAxis"
+                          AutomationProperties.Name="Pitch-map Y axis" />
+                <Separator />
+                <MenuItem Header="_What's Here" InputGestureText="Ctrl+Alt+Enter" Click="WhatsHere_Click"
+                          AutomationProperties.Name="What's here" />
+                <MenuItem Header="Where Am _I (Position)" InputGestureText="Ctrl+Space" Click="SpeakPosition_Click"
+                          AutomationProperties.Name="Where am I, speak position" />
+                <MenuItem Header="Stop Spea_king" InputGestureText="Esc" Click="StopSpeaking_Click"
+                          AutomationProperties.Name="Stop speaking" />
+            </MenuItem>
+
+            <MenuItem Header="_Settings" AutomationProperties.Name="Settings">
+                <MenuItem Header="_Customize Everything..." Click="OpenSettings_Click" AutomationProperties.Name="Customize everything" />
+                <Separator />
+                <MenuItem Header="_Export Settings..." Click="ExportSettings_Click" AutomationProperties.Name="Export settings to a file" />
+                <MenuItem Header="_Import Settings..." Click="ImportSettings_Click" AutomationProperties.Name="Import settings from a file" />
+                <Separator />
+                <MenuItem Header="_Open Settings Folder" Click="OpenSettingsFolder_Click" AutomationProperties.Name="Open settings folder" />
+            </MenuItem>
+
+            <MenuItem Header="_Help" AutomationProperties.Name="Help">
+                <MenuItem Header="_Quick Start Guide" InputGestureText="F1" Click="QuickStart_Click"
+                          AutomationProperties.Name="Quick start guide" />
+                <MenuItem Header="_Keyboard Shortcuts" Click="KeyboardShortcuts_Click" AutomationProperties.Name="Keyboard shortcuts" />
+                <MenuItem Header="_Voice Commands List" Click="VoiceCommandsList_Click" AutomationProperties.Name="Voice commands list" />
+                <MenuItem Header="_Understanding Coordinates &amp; Tiers" Click="Coordinates_Click"
+                          AutomationProperties.Name="Understanding coordinates and tiers" />
+                <MenuItem Header="Other _Tools &amp; Best Practices" Click="CompanionTools_Click"
+                          AutomationProperties.Name="Other tools and best practices" />
+                <Separator />
+                <MenuItem Header="Feature _Status &amp; Troubleshooting" Click="FeatureStatus_Click"
+                          AutomationProperties.Name="Feature status and troubleshooting" />
+                <MenuItem Header="_Privacy &amp; Local Data" Click="Privacy_Click" AutomationProperties.Name="Privacy and local data" />
+                <Separator />
+                <MenuItem Header="_About CursorSight" Click="About_Click" AutomationProperties.Name="About CursorSight" />
+            </MenuItem>
+        </Menu>
+
+        <Border Background="Black" Padding="16">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource ReadoutLabel}" Text="Status" />
+                    <TextBox x:Name="StatusText" Style="{StaticResource ReadoutValue}" TabIndex="1"
+                             AutomationProperties.Name="Status" Text="Starting…" />
+
+                    <TextBlock Style="{StaticResource ReadoutLabel}" Text="Position" />
+                    <TextBox x:Name="PositionText" Style="{StaticResource ReadoutValue}" TabIndex="2"
+                             AutomationProperties.Name="Cursor position" Text="X –, Y –" />
+
+                    <TextBlock Style="{StaticResource ReadoutLabel}" Text="Under cursor" />
+                    <TextBox x:Name="ResultText" Style="{StaticResource ReadoutValue}" TabIndex="3"
+                             AutomationProperties.Name="Under cursor" Text="" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </DockPanel>
+</Window>
