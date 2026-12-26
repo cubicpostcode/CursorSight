@@ -99,7 +99,10 @@ public sealed class OcrEngine : ITextRecognizer
         try
         {
             engine = new RapidOcr();
-            engine.InitModels();
+            // Full paths: the current folder depends on how CursorSight was started.
+            string models = Path.Combine(AppContext.BaseDirectory, "models", "v5");
+            engine.InitModels(Path.Combine(models, "ch_PP-OCRv5_mobile_det.onnx"), Path.Combine(models, "ch_PP-LCNet_x0_25_textline_ori_cls_mobile.onnx"),
+                Path.Combine(models, "latin_PP-OCRv5_rec_mobile_infer.onnx"), Path.Combine(models, "ppocrv5_latin_dict.txt"));
             RapidOcr ok = engine;
             engine = null;
             return ok;

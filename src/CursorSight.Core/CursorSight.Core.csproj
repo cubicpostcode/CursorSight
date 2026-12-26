@@ -1,9 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <PackageReference Include="RapidOcrNet" />
+    <!-- The package copies its models only next to the project that references it, so they are listed below instead. -->
+    <PackageReference Include="RapidOcrNet" ExcludeAssets="build" GeneratePathProperty="true" />
     <PackageReference Include="SkiaSharp" />
     <!-- Avalonia.Skia brings its own libSkiaSharp for Linux; two copies of the same file must not both ship. -->
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" ExcludeAssets="all" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(PkgRapidOcrNet)\models\v5\*" Link="models\v5\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 </Project>

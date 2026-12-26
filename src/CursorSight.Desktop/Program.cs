@@ -59,8 +59,6 @@ internal static class Program
             return 0;
         }
 
-        // The text recognition library looks for its models in the current folder.
-        Directory.SetCurrentDirectory(AppContext.BaseDirectory);
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 
