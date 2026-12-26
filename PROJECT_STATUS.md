@@ -17,8 +17,8 @@ To continue the work, read [HANDOVER.md](HANDOVER.md).
 
 ## What was checked, and how
 
-**No person has used 2.0 yet, and no screen reader has been tried with it** (Narrator, NVDA, JAWS, Orca, VoiceOver).
-Everything below is automatic. Results: [CI runs](https://github.com/cubicpostcode/CursorSight/actions/workflows/ci.yml).
+**Only the owner has used 2.0, briefly on Windows, and no screen reader has been tried with it** (Narrator, NVDA, JAWS, Orca, VoiceOver).
+Everything else below is automatic. Results: [CI runs](https://github.com/cubicpostcode/CursorSight/actions/workflows/ci.yml).
 
 | System | Compiles | Automated tests passed | App window opened by a test | Used by a person |
 |---|---|---|---|---|
