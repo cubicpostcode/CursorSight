@@ -13,7 +13,7 @@ control the computer by voice. It is free software under the GNU General Public 
 - **What is there**: the control's name from the accessibility service, then text recognition, then color, then an optional local AI description.
 - **Ways to perceive it**: speech, stereo ticks (X from left to right, Y as pitch), high-contrast rulers and crosshair.
 - **Voice as a hands-free keyboard**, offline, on Windows and GNU/Linux: "tab", "three pixels left", "go to x 30 y 70", "click", "what can I say".
-- **Shortcuts in every app**: Ctrl+Alt+Space talk, Ctrl+Alt+Enter what's here, Ctrl+Alt+Escape pause (on Wayland: Ctrl+Alt+P).
+- **Shortcuts in every app**: Ctrl+Alt+Space talk, Ctrl+Alt+Enter what's here, Ctrl+Alt+P pause (on Windows: Ctrl+Alt+Escape).
 
 `CursorSight --status`, or Help, Feature Status, says what your computer supports and why something is missing.
 

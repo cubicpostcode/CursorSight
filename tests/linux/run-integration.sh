@@ -5,6 +5,7 @@
 # Runs the GNU/Linux integration tests in a private virtual X11 desktop, with its own D-Bus session, accessibility bus,
 # speech service and sound server. Nothing touches the user's real session.
 # CURSORSIGHT_COMPOSITOR=0 leaves out the compositor, as on some light desktops.
+# CURSORSIGHT_DESKTOP=gnome uses GNOME on X11 instead of a light window manager.
 #   usage: run-integration.sh <command that runs the tests> [arguments...]
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -19,7 +20,17 @@ export CURSORSIGHT_COMPOSITOR=${CURSORSIGHT_COMPOSITOR:-1} TMPDIR="$XDG_RUNTIME_
 
 cat > "$work/session.sh" <<'S'
 set -eu
-openbox >/dev/null 2>&1 &
+if [ "${CURSORSIGHT_DESKTOP:-}" = gnome ]; then
+  CURSORSIGHT_COMPOSITOR=0
+  gsettings set org.gnome.desktop.interface enable-animations false
+  gsettings set org.gnome.shell welcome-dialog-last-shown-version 999
+  gnome-shell --x11 >"$XDG_RUNTIME_DIR/gnome.log" 2>&1 &
+  overview() { gdbus call --session -d org.gnome.Shell -o /org/gnome/Shell -m org.freedesktop.DBus.Properties.Set org.gnome.Shell OverviewActive '<false>' >/dev/null 2>&1; }
+  for _ in $(seq 100); do overview && break; sleep 0.2; done
+  sleep 2; overview || { echo 'GNOME did not start:'; tail -n 30 "$XDG_RUNTIME_DIR/gnome.log"; exit 1; }
+else
+  openbox >/dev/null 2>&1 &
+fi
 if [ "$CURSORSIGHT_COMPOSITOR" = 1 ]; then picom --backend xrender --config /dev/null >/dev/null 2>&1 & fi
 pulseaudio --daemonize=no --exit-idle-time=-1 -n -L "module-null-sink sink_name=speaker" -L "module-null-sink sink_name=mouth" \
   -L "module-remap-source master=mouth.monitor source_name=microphone" -L "module-native-protocol-unix" >/dev/null 2>&1 &

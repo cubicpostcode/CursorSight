@@ -46,7 +46,7 @@ Each X11 display connection is used under its lock.
 | X11 not used in a Wayland session, except to show CursorSight's own window | Xwayland answers are wrong for Wayland windows |
 | Wayland: one RemoteDesktop portal session for screens, pointer and keys, asked for before the window opens | One question instead of three. The pointer position is only available together with the screen images. The permission is remembered in a file only the user can read |
 | Wayland: nothing on the screen is read while a password field has the focus | Wayland does not say which control is under the pointer, so a password field there could not be recognised |
-| Wayland: pause is Ctrl+Alt+P | GNOME uses Ctrl+Alt+Escape itself and does not say so when an app asks for it |
+| GNU/Linux: pause is Ctrl+Alt+P | GNOME uses Ctrl+Alt+Escape itself and does not say so when an app asks for it |
 | No rulers without a compositor | The window would be solid black and hide the screen |
 | Area around the pointer clear on Linux | X11 cannot hide a window from capture, and OCR would read the rulers |
 | Models listed in the Core project | The OCR package does not copy them for indirect references |

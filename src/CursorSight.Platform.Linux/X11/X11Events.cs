@@ -25,7 +25,7 @@ namespace CursorSight.Platform.Linux.X11;
 /// </summary>
 internal sealed unsafe class X11Events : IGlobalShortcuts, IPointerMotion
 {
-    private const uint Enter = 0xFF0D, Escape = 0xFF1B, Space = 0x20, Backspace = 0xFF08;
+    private const uint Enter = 0xFF0D, Escape = 0xFF1B, Space = 0x20, Backspace = 0xFF08, P = 0x70;
     private readonly X11Connection _x;
     private readonly Dictionary<uint, GlobalShortcut> _grabbed = [];
     private readonly List<string> _problems = [];
@@ -45,6 +45,7 @@ internal sealed unsafe class X11Events : IGlobalShortcuts, IPointerMotion
 
     public bool HasRawMotion => _xiOpcode != 0;
     public string TalkKey { get; private set; } = "Control+Alt+Space";
+    public string PauseKey { get; private set; } = "Control+Alt+P";
     public IReadOnlyList<string> Problems => _problems;
 
     public void Register()
@@ -57,7 +58,10 @@ internal sealed unsafe class X11Events : IGlobalShortcuts, IPointerMotion
                 else _problems.Add("Control+Alt+Space and Control+Alt+Backspace (talk)");
             }
             if (!Grab(Enter, GlobalShortcut.WhatsHere)) _problems.Add("Control+Alt+Enter (what's here)");
-            if (!Grab(Escape, GlobalShortcut.Pause)) _problems.Add("Control+Alt+Escape (pause)");
+            // P as on Wayland, because GNOME uses Escape itself. Where Escape is free, it works too, as on Windows.
+            bool p = Grab(P, GlobalShortcut.Pause), escape = Grab(Escape, GlobalShortcut.Pause);
+            if (!p && escape) PauseKey = "Control+Alt+Escape";
+            else if (!p) _problems.Add("Control+Alt+P and Control+Alt+Escape (pause)");
         }
         EnsureThread();
     }

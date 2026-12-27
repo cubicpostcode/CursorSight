@@ -155,10 +155,15 @@ public sealed class LinuxIntegrationTests : IAsyncLifetime
         _p.Shortcuts!.Pressed += pressed.Add;
         _p.Shortcuts.Register();
         Assert.Empty(_p.Shortcuts.Problems);
+        Assert.Equal("Control+Alt+P", _p.Shortcuts.PauseKey);
         Run("xdotool", "key ctrl+alt+Return");
         Run("xdotool", "key ctrl+alt+space");
-        await Eventually(() => pressed.Count == 2, "two shortcuts");
-        Assert.Equal([GlobalShortcut.WhatsHere, GlobalShortcut.Talk], pressed);
+        Run("xdotool", "key ctrl+alt+p");
+        await Eventually(() => pressed.Count == 3, "three shortcuts");
+        Assert.Equal([GlobalShortcut.WhatsHere, GlobalShortcut.Talk, GlobalShortcut.Pause], pressed);
+        if (Environment.GetEnvironmentVariable("CURSORSIGHT_DESKTOP") == "gnome") return; // GNOME uses Escape itself.
+        Run("xdotool", "key ctrl+alt+Escape");
+        await Eventually(() => pressed.Count == 4, "the second key for pause");
     }
 
     /// <summary>Says something into the test microphone, with a synthetic voice.</summary>

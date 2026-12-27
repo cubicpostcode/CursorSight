@@ -42,11 +42,20 @@ case "$ID:$VERSION_ID" in debian:13 | ubuntu:26.04)
   grep 'Total:' /tmp/wayland.log; ok 'Wayland: pointer, screen, clicks, keys, shortcuts, password fields'
 esac
 
-# 4. Removed completely.
+# 4. The shortcuts on GNOME with X11, which keeps some keys for itself. Newer versions of GNOME have no X11 session.
+case "$ID:$VERSION_ID" in debian:13 | ubuntu:24.04)
+  [ "$ID" = debian ] || apt-get install -yq --no-install-recommends gnome-shell dbus libglib2.0-bin adwaita-icon-theme >/tmp/apt.log 2>&1 || { tail -20 /tmp/apt.log; exit 1; }
+  rm -rf /run/systemd/seats
+  mkdir -p /run/dbus; [ -S /run/dbus/system_bus_socket ] || dbus-daemon --system --fork --nopidfile
+  su person -c "CURSORSIGHT_DESKTOP=gnome timeout 90 '$tests/run-integration.sh' '$packages/tests/CursorSight.Tests' -method CursorSight.Tests.Linux.LinuxIntegrationTests.Global_shortcuts_fire" > /tmp/gnome.log 2>&1 || { tail -60 /tmp/gnome.log; exit 1; }
+  grep 'Total: 1,' /tmp/gnome.log; ok 'GNOME on X11: shortcuts'
+esac
+
+# 5. Removed completely.
 apt-get purge -yq cursorsight >/dev/null 2>&1
 [ -z "$(find /usr -ipath '*cursorsight*')" ] || { echo 'FAIL  left behind:'; find /usr -ipath '*cursorsight*'; exit 1; }; ok 'removed without a trace'
 
-# 5. The archive, for one user.
+# 6. The archive, for one user.
 cp "$packages"/cursorsight-*-linux-"$([ "$(uname -m)" = aarch64 ] && echo arm64 || echo x64)".tar.xz /tmp/c.tar.xz; chmod 644 /tmp/c.tar.xz
 su person -c 'cd ~ && tar xf /tmp/c.tar.xz && cd cursorsight-*/ && ./install.sh > ~/log && ~/.local/bin/cursorsight --version && ./install.sh >/dev/null && ./install.sh --remove'
 su person -c 'grep "^Voice commands: " ~/log; [ -z "$(find ~/.local -iname "*cursorsight*")" ]'; ok 'archive installs, updates and is removed'
