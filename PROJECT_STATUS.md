@@ -79,6 +79,7 @@ T = an automated test covers it on that system. B = built, not checked there by 
 - Wayland, tried 2026-12-26 on GNOME 48 and 50 without a screen: one screen at 100%, one GTK 3 app. The permission is asked for once and remembered.
   Not tried: KDE, several or scaled screens, a real graphics card, what happens after the screen was locked, and a person using it.
   GNOME has no way to tell an app that a mouse button is held down, so CursorSight may speak while something is dragged.
+- GNOME on X11, versions 46 and 48, 2026-12-27: only the shortcuts were tested there. Everything else on X11 was tested with openbox.
 - GNU/Linux packages: installed in empty containers in CI on 2026-12-26, x64 and ARM64: Debian 12 and 13, Ubuntu 22.04, 24.04 and 26.04. Both the .deb and the archive
   install, start, find the speech recognizer and are removed completely. The window was used by keyboard on a virtual desktop. Not tried: a real
   desktop, a software center, Fedora, Arch or openSUSE, and speaking a command to the installed package.
