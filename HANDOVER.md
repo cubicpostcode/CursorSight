@@ -7,8 +7,9 @@ Enough to resume without earlier conversations. Results and gaps are in [PROJECT
 1. The owner tries 2.0 on Windows with a screen reader. So far only `tests/windows/shell-check.ps1` has used the window.
 2. Ask the owner how resting on photos in a real browser works now. With their OK, describe a real screen with their Ollama. `CURSORSIGHT_REAL_OLLAMA=<installed model>` and the test
    `Real_Ollama_describes_a_drawn_picture` try a real model without a window, a screen picture or a download.
-3. Compare 2.0 with 1.0 feature by feature, and add tests for the Windows layer.
-4. Packages, then the rest of [ROADMAP.md](ROADMAP.md).
+3. A trial on GNU/Linux by someone who uses Orca, with [TRIAL.md](TRIAL.md). Its download links end on 2027-01-09: after a newer `[package]` run, change them.
+4. Compare 2.0 with 1.0 feature by feature, and add tests for the Windows layer.
+5. Packages, then the rest of [ROADMAP.md](ROADMAP.md).
 
 ## Build and test
 

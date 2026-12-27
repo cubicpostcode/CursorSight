@@ -31,6 +31,8 @@ There is no release of 2.0 yet. `Packaging/linux/build.sh` makes both packages, 
 - `.deb` for Debian 12, Ubuntu 22.04 and newer. It brings what it needs: `sudo apt install ./cursorsight_*.deb`
 - `.tar.xz` for other systems. Unpack it and run `./install.sh`. It installs for you only, without a password, and `./install.sh --remove` undoes it.
 
+Would you like to try it, above all with Orca? [TRIAL.md](TRIAL.md) leads you through it.
+
 CursorSight works best on desktops that use X11, such as Xfce, MATE or Cinnamon. It also works on Wayland, tested with GNOME 48 and 50. There, your
 desktop asks for permission the first time: switch on "Allow Remote Interaction" and press Share, then press Add for the shortcuts. On Wayland there
 are no rulers and no edge wrap, and CursorSight reads the text under the pointer instead of the name of the control.
